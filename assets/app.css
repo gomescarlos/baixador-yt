@@ -81,7 +81,7 @@ section{scroll-margin-top:calc(var(--header-top) + var(--header-h) + 24px)}
 /* ---------- Pílulas e botões ---------- */
 .pill{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;height:32px;padding:0 16px;
-  background:var(--pill);border-radius:999px;font-size:14px;line-height:1;white-space:nowrap;text-decoration:none;
+  background:var(--pill);border-radius:8px;font-size:14px;line-height:1;white-space:nowrap;text-decoration:none;
   transition:background-color .25s var(--ease),transform .25s var(--ease),box-shadow .25s var(--ease),opacity .25s var(--ease);
 }
 .pill:hover:not(:disabled){background:var(--pill-hover);transform:translateY(-2px);box-shadow:0 10px 20px -10px rgba(0,0,0,.9)}
@@ -91,7 +91,7 @@ section{scroll-margin-top:calc(var(--header-top) + var(--header-h) + 24px)}
 
 .cta{
   display:inline-flex;align-items:center;justify-content:center;gap:10px;
-  height:48px;padding:0 28px;border-radius:999px;flex:none;
+  height:48px;padding:0 28px;border-radius:12px;flex:none;
   background:var(--accent);color:#16181d;font-weight:700;font-size:15px;
   transition:transform .25s var(--ease),box-shadow .25s var(--ease),opacity .25s var(--ease),filter .25s var(--ease);
 }
@@ -107,6 +107,8 @@ section{scroll-margin-top:calc(var(--header-top) + var(--header-h) + 24px)}
 h1{font-size:40px;font-weight:700;line-height:46px;letter-spacing:-.04em}
 .role{font-size:20px;line-height:28px;color:var(--muted);margin-top:5px}
 .lead{font-size:14px;line-height:21px;color:var(--muted);margin-top:20px}
+.privacy{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 16px;border-radius:12px;background:var(--inset);font-size:13px;line-height:20px;color:var(--title)}
+.privacy svg{color:var(--ok);margin-top:2px}
 
 .status{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);background:var(--inset);border-radius:999px;padding:6px 12px}
 .status .dot{width:8px;height:8px;border-radius:50%;background:var(--pill-hover)}
@@ -151,7 +153,7 @@ h1{font-size:40px;font-weight:700;line-height:46px;letter-spacing:-.04em}
 .seg,.chips{display:flex;flex-wrap:wrap;gap:8px}
 .seg input,.chips input{position:absolute;opacity:0;pointer-events:none}
 .seg span,.chips span{
-  display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border-radius:999px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border-radius:8px;cursor:pointer;
   background:var(--inset);border:1px solid var(--row);color:var(--muted);font-size:14px;
   transition:background-color .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease);
 }
@@ -164,7 +166,7 @@ h1{font-size:40px;font-weight:700;line-height:46px;letter-spacing:-.04em}
 
 .select-wrap{position:relative;display:inline-flex;align-items:center}
 .select{
-  appearance:none;-webkit-appearance:none;height:32px;padding:0 36px 0 14px;border-radius:999px;cursor:pointer;
+  appearance:none;-webkit-appearance:none;height:32px;padding:0 36px 0 14px;border-radius:8px;cursor:pointer;
   background:var(--inset);border:1px solid var(--row);color:var(--txt);font:inherit;font-size:13px;
   transition:border-color .2s var(--ease),box-shadow .3s var(--ease);
 }
