@@ -55,7 +55,7 @@
         el.offline.hidden = true;
         el.abrirPasta.disabled = false;
         el.removerCookies.disabled = false;
-        mostrarCookies(s.cookies);
+        mostrarCookies(cookiesDoStatus(s));
         atualizarBotao();
         carregarTarefas();
         if (el.url.value.trim()) buscarInfo();
@@ -220,14 +220,26 @@
     return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   }
 
+  // Servidores de ZIPs antigos avisam sobre o arquivo de outro jeito: no status, só com
+  // "arquivo_cookies" e "navegador"; no envio, só com a quantidade de cookies.
+  function cookiesDoStatus(s) {
+    return s.cookies || { enviado: Boolean(s.arquivo_cookies) && s.navegador === 'arquivo', antigo: true };
+  }
+
+  function cookiesDoEnvio(r) {
+    return r.cookies && typeof r.cookies === 'object'
+      ? r.cookies
+      : { enviado: true, data: Date.now(), antigo: true };
+  }
+
   function mostrarCookies(c) {
     const enviado = Boolean(c && c.enviado);
     el.arquivoStatus.textContent = enviado
-      ? `Arquivo enviado em ${dataHora(c.data)}.`
+      ? (c.data ? `Arquivo enviado em ${dataHora(c.data)}.` : 'Arquivo enviado.')
       : 'Nenhum arquivo enviado.';
     el.arquivoStatus.className = 'arquivo-status' + (enviado ? ' ok' : '');
     el.botaoArquivoTexto.textContent = enviado ? 'Trocar arquivo' : 'Enviar arquivo';
-    el.removerCookies.hidden = !enviado;
+    el.removerCookies.hidden = !enviado || Boolean(c.antigo); // o servidor antigo não sabe remover
   }
 
   el.arquivoCookies.addEventListener('change', async () => {
@@ -248,7 +260,7 @@
     el.arquivoStatus.className = 'arquivo-status';
     try {
       const r = await post('/api/cookies', { conteudo: await arquivo.text() });
-      mostrarCookies(r.cookies);
+      mostrarCookies(cookiesDoEnvio(r));
       el.grupoLogin.classList.remove('is-alert');
       infoUrl = '';
       if (el.url.value.trim()) buscarInfo();
