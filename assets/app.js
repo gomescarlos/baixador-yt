@@ -347,7 +347,34 @@
     return `${qual} · ${ROTULO[t.estado] || ''}`;
   }
 
-  function renderizar(tarefas) {
+  // Downloads com erro que já foram refeitos: o card novo toma o lugar do antigo na lista.
+  // Fica guardado no navegador para o card antigo não voltar quando a página recarrega.
+  const CHAVE_REFEITOS = 'baixador-yt-refeitos';
+  let refeitos = new Set();
+  try { refeitos = new Set(JSON.parse(localStorage.getItem(CHAVE_REFEITOS)) || []); } catch { /* sem armazenamento */ }
+
+  function guardarRefeitos() {
+    try { localStorage.setItem(CHAVE_REFEITOS, JSON.stringify([...refeitos])); } catch { /* sem armazenamento */ }
+  }
+
+  const erroDeLogin = (t) => t.estado === 'erro' && ['login', 'cookies'].includes(t.codigo_erro);
+
+  async function tentarNovamente(t, no) {
+    const botao = no.querySelector('.item-retry');
+    botao.disabled = true;
+    try {
+      await post('/api/baixar', { url: t.url, formato: t.formato, qualidade: t.qualidade, rotulo: t.rotulo, titulo: t.titulo });
+      refeitos.add(t.id);
+      guardarRefeitos();
+      carregarTarefas();
+    } catch {
+      botao.disabled = false;
+      no.querySelector('.item-meta').textContent = 'Não foi possível tentar de novo. Confira se o servidor está aberto.';
+    }
+  }
+
+  function renderizar(todas) {
+    const tarefas = todas.filter((t) => !refeitos.has(t.id));
     const vistos = new Set();
     tarefas.forEach((t, i) => {
       vistos.add(t.id);
@@ -357,6 +384,7 @@
         no.dataset.formato = t.formato;
         no.querySelector('.item-icon').textContent = t.formato.toUpperCase();
         no.querySelector('.item-open').addEventListener('click', () => post('/api/abrir', { id: t.id }).catch(() => {}));
+        no.querySelector('.item-retry').addEventListener('click', () => tentarNovamente(t, no));
         itens.set(t.id, no);
       }
       no.dataset.estado = t.estado;
@@ -364,6 +392,7 @@
       no.querySelector('.item-meta').textContent = descrever(t);
       no.querySelector('.bar span').style.width = `${t.progresso || 0}%`;
       no.querySelector('.item-open').hidden = t.estado !== 'concluido';
+      no.querySelector('.item-retry').hidden = !erroDeLogin(t);
       if (el.lista.children[i + 1] !== no) el.lista.insertBefore(no, el.lista.children[i + 1] || null);
     });
     for (const [id, no] of itens) if (!vistos.has(id)) { no.remove(); itens.delete(id); }

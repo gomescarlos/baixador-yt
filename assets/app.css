@@ -234,6 +234,7 @@ h1{font-size:40px;font-weight:700;line-height:46px;letter-spacing:-.04em}
 .item-icon{width:36px;height:36px;border-radius:10px;background:var(--inset);flex:none;display:grid;place-items:center;font-family:'Roboto Condensed',Roboto,sans-serif;font-weight:700;font-size:11px;color:var(--muted)}
 .item-body{flex:1;min-width:0}
 .pill.item-open{flex:none;width:32px;height:32px;padding:0}
+.item-retry{flex:none}
 .item-title{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item-meta{font-size:12px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
 .bar{height:4px;border-radius:4px;background:var(--inset);margin-top:10px;overflow:hidden}
@@ -287,6 +288,8 @@ h1{font-size:40px;font-weight:700;line-height:46px;letter-spacing:-.04em}
   .step>*,.step .num{grid-column:1}
   .step .num{grid-row:auto;justify-self:start}
   .step h3{margin-top:14px}
+  .item[data-estado="erro"]{flex-wrap:wrap;row-gap:12px}
+  .item-retry{flex:0 0 calc(100% - 52px);margin-left:52px}
   .config{padding:24px 20px 28px}
   .config-row{flex-direction:column;align-items:stretch;gap:16px}
   .config-actions{flex:none;align-items:stretch;text-align:left}
