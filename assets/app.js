@@ -9,7 +9,7 @@
   const $ = (s) => document.querySelector(s);
   const el = {
     status: $('#status'), statusTexto: $('#statusTexto'), offline: $('#offline'),
-    form: $('#form'), url: $('#url'), colar: $('#colar'), baixar: $('#baixar'),
+    form: $('#form'), url: $('#url'), baixar: $('#baixar'), dicaQual: $('#dicaQual'),
     preview: $('#preview'), prevImg: $('#prevImg'), prevTitulo: $('#prevTitulo'), prevMeta: $('#prevMeta'),
     msg: $('#msg'), qualVideo: $('#qualVideo'), qualAudio: $('#qualAudio'), avisoFfmpeg: $('#avisoFfmpeg'),
     avisoJs: $('#avisoJs'), navegador: $('#navegador'), grupoLogin: $('#grupoLogin'),
@@ -65,8 +65,7 @@
       }
       el.avisoFfmpeg.hidden = s.ffmpeg;
       el.avisoJs.hidden = Boolean(s.js);
-      el.pasta.hidden = false;
-      el.pasta.textContent = `Os arquivos são salvos em ${s.pasta}`;
+      el.pasta.textContent = s.pasta;
     } catch {
       if (online || el.status.dataset.estado === 'verificando') {
         online = false;
@@ -90,9 +89,65 @@
     return u;
   }
 
-  function mostrarMsg(texto) {
+  function mostrarMsg(texto, linkConfig = false) {
     el.msg.textContent = texto || '';
+    if (texto && linkConfig) {
+      const a = document.createElement('a');
+      a.href = '#configuracoes';
+      a.className = 'link';
+      a.textContent = 'Abrir Configurações';
+      el.msg.append(a);
+    }
     el.msg.hidden = !texto;
+  }
+
+  // ---------------------------------------------------------------- Qualidades do vídeo
+  const PADRAO = [
+    { altura: 1080, p: 1080, fps: null },
+    { altura: 720, p: 720, fps: null },
+    { altura: 480, p: 480, fps: null },
+  ];
+
+  const rotuloQual = (q) => `${q.p}p`;
+
+  function chip(valor, texto, fps, marcado) {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'radio'; input.name = 'qv'; input.value = valor; input.checked = marcado;
+    input.dataset.rotulo = fps ? `${texto} ${fps} fps` : texto;
+    const span = document.createElement('span');
+    span.textContent = texto;
+    if (fps) {
+      const f = document.createElement('small');
+      f.className = 'fps';
+      f.textContent = `${fps} fps`;
+      span.append(f);
+    }
+    label.append(input, span);
+    return label;
+  }
+
+  // Monta os botões de qualidade. Com um vídeo carregado, mostra as resoluções e fps reais dele.
+  function renderizarQualidades(lista) {
+    const real = Boolean(lista && lista.length);
+    const itens = real ? lista : PADRAO;
+    const antes = el.form.qv ? el.form.qv.value : 'melhor';
+    const temAntes = itens.some((q) => String(q.altura) === antes);
+    const frag = document.createDocumentFragment();
+    const topo = itens[0];
+    frag.append(chip('melhor', real ? `Melhor · ${rotuloQual(topo)}` : 'Melhor', real ? topo.fps : null,
+      antes === 'melhor' || !temAntes));
+    const resto = real ? itens.slice(1) : itens;
+    for (const q of resto) frag.append(chip(String(q.altura), rotuloQual(q), q.fps, String(q.altura) === antes));
+    el.qualVideo.replaceChildren(frag);
+    el.dicaQual.textContent = real
+      ? 'Resoluções e quadros por segundo (fps) disponíveis neste vídeo em MP4.'
+      : 'Cole um link para ver as resoluções e os quadros por segundo (fps) disponíveis nesse vídeo.';
+  }
+
+  function qualidadeEscolhida() {
+    const input = el.form.querySelector('input[name="qv"]:checked');
+    return { valor: input.value, rotulo: input.dataset.rotulo };
   }
 
   function duracao(seg) {
@@ -106,7 +161,7 @@
   async function buscarInfo() {
     const url = normalizar(el.url.value);
     mostrarMsg('');
-    if (!url) { info = null; infoUrl = ''; el.preview.hidden = true; atualizarBotao(); return; }
+    if (!url) { info = null; infoUrl = ''; el.preview.hidden = true; renderizarQualidades(); atualizarBotao(); return; }
     if (!ehYoutube(url)) {
       info = null; el.preview.hidden = true; atualizarBotao();
       mostrarMsg('Esse link não parece ser do YouTube.');
@@ -131,6 +186,7 @@
       if (d.miniatura) el.prevImg.src = d.miniatura;
       el.prevTitulo.textContent = d.titulo || 'Sem título';
       el.prevMeta.textContent = [d.canal, duracao(d.duracao)].filter(Boolean).join(' · ');
+      renderizarQualidades(d.qualidades);
     } catch (e) {
       if (pedido !== infoPedido) return;
       el.preview.hidden = true;
@@ -143,7 +199,10 @@
         await escolherNavegador(detectado);
         return;
       }
-      if (['login', 'cookies'].includes(e.codigo)) destacarLogin();
+      if (['login', 'cookies'].includes(e.codigo)) {
+        mostrarMsg(`Não foi possível ler esse vídeo. ${e.message}`, true);
+        destacarLogin();
+      }
     }
     atualizarBotao();
   }
@@ -157,16 +216,6 @@
     timerInfo = setTimeout(buscarInfo, 500);
   });
   el.url.addEventListener('paste', () => { clearTimeout(timerInfo); setTimeout(buscarInfo, 0); });
-
-  el.colar.addEventListener('click', async () => {
-    try {
-      const texto = await navigator.clipboard.readText();
-      if (texto) { el.url.value = texto.trim(); buscarInfo(); }
-    } catch {
-      el.url.focus();
-      mostrarMsg('O navegador não liberou a área de transferência. Cole com Ctrl+V ou Cmd+V.');
-    }
-  });
 
   // ---------------------------------------------------------------- Login do YouTube
   function destacarLogin() {
@@ -277,14 +326,23 @@
     e.preventDefault();
     if (el.baixar.disabled) return;
     const formato = el.form.formato.value;
-    const qualidade = formato === 'mp3' ? el.form.qa.value : el.form.qv.value;
+    let qualidade, rotulo;
+    if (formato === 'mp3') {
+      qualidade = el.form.qa.value;
+      rotulo = `MP3 ${qualidade} kbps`;
+    } else {
+      const q = qualidadeEscolhida();
+      qualidade = q.valor;
+      rotulo = `MP4 ${q.rotulo}`;
+    }
     el.baixar.disabled = true;
     el.baixar.classList.add('is-busy');
     try {
-      await post('/api/baixar', { url: info.url || infoUrl, formato, qualidade, titulo: info.titulo });
+      await post('/api/baixar', { url: info.url || infoUrl, formato, qualidade, rotulo, titulo: info.titulo });
       el.url.value = '';
       info = null; infoUrl = '';
       el.preview.hidden = true;
+      renderizarQualidades();
       carregarTarefas();
       document.getElementById('downloads').scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
@@ -311,7 +369,7 @@
   }
 
   function descrever(t) {
-    const qual = t.formato === 'mp3' ? `MP3 ${t.qualidade} kbps` : `MP4 ${t.qualidade === 'melhor' ? 'melhor qualidade' : t.qualidade + 'p'}`;
+    const qual = t.rotulo || (t.formato === 'mp3' ? `MP3 ${t.qualidade} kbps` : `MP4 ${t.qualidade === 'melhor' ? 'melhor qualidade' : t.qualidade + 'p'}`);
     if (t.estado === 'baixando') {
       const partes = [qual, `${Math.round(t.progresso)}%`, bytesPorSeg(t.velocidade)];
       if (t.restante) partes.push(`faltam ${duracao(t.restante)}`);
@@ -362,6 +420,11 @@
   el.abrirPasta.addEventListener('click', () => post('/api/abrir', {}).catch(() => {}));
 
   // ---------------------------------------------------------------- Início
+  renderizarQualidades();
+  // O botão de arquivo é um <label>: Enter e espaço também abrem a escolha do arquivo.
+  document.getElementById('botaoArquivo').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.arquivoCookies.click(); }
+  });
   verificar();
   setInterval(verificar, 3000);
 })();

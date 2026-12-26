@@ -9,6 +9,9 @@ O GitHub Pages só publica arquivos estáticos, por isso a página precisa desse
 
 ## Como usar
 
+Qualquer pessoa pode usar: basta instalar o servidor no próprio computador seguindo os passos
+abaixo e abrir a página. Cada pessoa baixa com o próprio computador e a própria conexão.
+
 1. Instale o **Python 3** ([python.org](https://www.python.org/downloads/)). No Windows, marque
    *Add Python to PATH*.
 2. Instale o **FFmpeg**, que converte os arquivos, e o **Deno**, que o yt-dlp usa para ler o YouTube.
@@ -16,7 +19,7 @@ O GitHub Pages só publica arquivos estáticos, por isso a página precisa desse
    - Windows: `winget install ffmpeg` e `winget install DenoLand.Deno`
    - Mac: `brew install ffmpeg deno`
    - Linux: `sudo apt install ffmpeg` e `curl -fsSL https://deno.land/install.sh | sh`
-3. Baixe este repositório (**Code > Download ZIP**) e extraia em qualquer pasta.
+3. Baixe o [arquivo ZIP](https://github.com/gomescarlos/baixador-yt/archive/refs/heads/main.zip) e extraia em qualquer pasta.
 4. Dê dois cliques em `iniciar.bat` (Windows) ou `iniciar.command` (Mac).
    Na primeira vez ele instala o yt-dlp. Depois abre a página, que conecta sozinha.
 5. Cole o link, escolha o formato e clique em **Baixar**. Os arquivos vão para

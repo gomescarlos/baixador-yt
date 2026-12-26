@@ -46,7 +46,6 @@ HOSTS_PERMITIDOS = {f"127.0.0.1:{PORTA}", f"localhost:{PORTA}"}
 RAIZ_SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PASTA_PADRAO = os.path.join(os.path.expanduser("~"), "Downloads", "Baixador YT")
 
-QUALIDADES_VIDEO = {"melhor", "2160", "1440", "1080", "720", "480", "360"}
 QUALIDADES_AUDIO = {"128", "192", "256", "320"}
 NAVEGADORES = {"", "firefox", "chrome", "edge", "brave", "opera", "operagx", "safari", "vivaldi",
                "chromium", "arquivo"}
@@ -182,21 +181,21 @@ def traduzir_erro(e):
                     "Abra o YouTube nesse navegador, confira se está logado, assista alguns segundos "
                     "de qualquer vídeo e tente de novo.")
         return ("login", "O YouTube pediu login para confirmar que você não é um robô. "
-                "Em \"Login do YouTube\", escolha o navegador em que você está logado no YouTube e tente de novo.")
+                "Em Configurações, no campo \"Login do YouTube\", escolha o navegador em que você está logado no YouTube e tente de novo.")
     if "could not copy" in baixo and "cookie database" in baixo:
         return ("cookies", f"O {nome} está aberto e trava o arquivo onde guarda o login. Feche o {nome} "
-                "por completo e tente de novo, ou use a opção \"Arquivo de cookies\", que funciona com o "
+                "por completo e tente de novo, ou escolha \"Arquivo de cookies\" em Configurações, que funciona com o "
                 "navegador aberto.")
     if any(t in baixo for t in ("cookie", "decrypt", "keyring", "dpapi")):
         return ("cookies", f"Não consegui ler o login do {nome}. No Windows, o Chrome e o Edge protegem o "
-                "login contra leitura de outros programas. Use o Firefox ou a opção \"Arquivo de cookies\".")
+                "login contra leitura de outros programas. Em Configurações, escolha o Firefox ou \"Arquivo de cookies\".")
     if "javascript runtime" in baixo or "n challenge" in baixo or "signature" in baixo:
         return ("js", "Falta o Deno, que o yt-dlp usa para ler o YouTube. Instale (veja \"Como usar\") "
                 "e abra o servidor de novo.")
     if "private video" in baixo or "video unavailable" in baixo:
         return ("indisponivel", "Este vídeo é privado ou não está disponível.")
     if "sign in to confirm your age" in baixo or "age-restricted" in baixo:
-        return ("login", "Este vídeo tem restrição de idade. Escolha em \"Login do YouTube\" "
+        return ("login", "Este vídeo tem restrição de idade. Em Configurações, escolha no campo \"Login do YouTube\" "
                 "o navegador em que você está logado.")
     if "unsupported url" in baixo:
         return ("url", "Esse link não é de um vídeo do YouTube.")
@@ -244,6 +243,34 @@ def opcoes_base():
     return opcoes
 
 
+def qualidade_video_valida(q):
+    return q == "melhor" or (q.isdigit() and 100 <= int(q) <= 5000)
+
+
+def qualidades_video(formatos):
+    """Lista as resoluções que o download em MP4 consegue entregar, com os fps de cada uma.
+
+    Segue a mesma preferência do download: vídeo em MP4 primeiro e, se o vídeo não tiver
+    nenhum em MP4, qualquer formato. Em vídeos na vertical, o nome usa o lado menor (1080p)."""
+    videos = [f for f in formatos or []
+              if f.get("vcodec") not in (None, "none") and f.get("height")]
+    base = [f for f in videos if f.get("ext") == "mp4"] or videos
+    por_altura = {}
+    for f in base:
+        h = int(f["height"])
+        fps = f.get("fps") or 0
+        if h not in por_altura or fps > por_altura[h]["fps_bruto"]:
+            por_altura[h] = {"fps_bruto": fps, "largura": f.get("width") or 0}
+    lista = []
+    for h in sorted(por_altura, reverse=True):
+        d = por_altura[h]
+        lado = min(h, d["largura"]) if d["largura"] else h
+        if lado < 144:
+            continue
+        lista.append({"altura": h, "p": lado, "fps": round(d["fps_bruto"]) if d["fps_bruto"] else None})
+    return lista[:6]
+
+
 def obter_info(url):
     with yt_dlp.YoutubeDL({**opcoes_base(), "skip_download": True}) as ydl:
         info = ydl.extract_info(url, download=False)
@@ -253,6 +280,7 @@ def obter_info(url):
         "duracao": info.get("duration"),
         "miniatura": info.get("thumbnail"),
         "url": info.get("webpage_url") or url,
+        "qualidades": qualidades_video(info.get("formats")),
     }
 
 
@@ -434,7 +462,7 @@ class Manipulador(BaseHTTPRequestHandler):
             qualidade = str(dados.get("qualidade", ""))
             if not url.startswith(("http://", "https://")):
                 return self.responder(400, {"erro": "Link inválido."})
-            if formato == "mp4" and qualidade not in QUALIDADES_VIDEO:
+            if formato == "mp4" and not qualidade_video_valida(qualidade):
                 return self.responder(400, {"erro": "Qualidade de vídeo inválida."})
             if formato == "mp3" and qualidade not in QUALIDADES_AUDIO:
                 return self.responder(400, {"erro": "Qualidade de áudio inválida."})
@@ -445,6 +473,7 @@ class Manipulador(BaseHTTPRequestHandler):
                 tarefas[tid] = {
                     "id": tid, "url": url, "formato": formato, "qualidade": qualidade,
                     "titulo": str(dados.get("titulo") or url)[:300],
+                    "rotulo": str(dados.get("rotulo") or "")[:60],
                     "estado": "na_fila", "progresso": 0, "criada": time.time(),
                 }
             threading.Thread(target=executar_tarefa, args=(tid,), daemon=True).start()

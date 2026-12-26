@@ -24,6 +24,7 @@
   </a>
   <nav class="nav" aria-label="Navegação">
     <a href="#downloads">Downloads</a>
+    <a href="#configuracoes">Configurações</a>
     <a href="#como-usar">Como usar</a>
     <a class="ext" href="https://github.com/gomescarlos/baixador-yt" target="_blank" rel="noopener">GitHub
       <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
@@ -51,6 +52,7 @@
         <li>Dê dois cliques em <b>iniciar.bat</b> (Windows) ou <b>iniciar.command</b> (Mac).</li>
         <li>Esta página conecta sozinha assim que o servidor subir.</li>
       </ol>
+      <p class="hint">Primeira vez aqui? Veja em <a href="#como-usar">Como usar</a> como instalar o Baixador YT no seu computador.</p>
       <p class="hint" id="dicaNavegador">Se o servidor já estiver aberto e mesmo assim não conectar, o navegador pode estar bloqueando o acesso ao seu computador. No Chrome e no Edge, aceite o pedido de <b>acesso à rede local</b>. No Safari, use a <a href="http://127.0.0.1:8765">versão local da página</a>.</p>
     </div>
 
@@ -58,9 +60,9 @@
       <label class="field-label" for="url">Link do vídeo</label>
       <div class="url-row">
         <input class="input" id="url" name="url" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..." required>
-        <button class="pill" type="button" id="colar">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
-          Colar
+        <button class="cta" type="submit" id="baixar" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          Baixar
         </button>
       </div>
 
@@ -88,62 +90,16 @@
 
         <fieldset class="group">
           <legend class="field-label">Qualidade</legend>
-          <div class="chips" id="qualVideo">
-            <label><input type="radio" name="qv" value="melhor" checked><span>Melhor</span></label>
-            <label><input type="radio" name="qv" value="1080"><span>1080p</span></label>
-            <label><input type="radio" name="qv" value="720"><span>720p</span></label>
-            <label><input type="radio" name="qv" value="480"><span>480p</span></label>
-          </div>
+          <div class="chips" id="qualVideo"></div>
           <div class="chips" id="qualAudio" hidden>
             <label><input type="radio" name="qa" value="128"><span>128 kbps</span></label>
             <label><input type="radio" name="qa" value="192" checked><span>192 kbps</span></label>
             <label><input type="radio" name="qa" value="320"><span>320 kbps</span></label>
           </div>
         </fieldset>
-
-        <div class="group login" id="grupoLogin">
-          <label class="field-label" for="navegador">Login do YouTube</label>
-          <div class="select-wrap">
-            <select class="select" id="navegador" disabled>
-              <option value="">Sem login</option>
-              <option value="firefox">Firefox (recomendado)</option>
-              <option value="chrome">Chrome</option>
-              <option value="edge">Edge</option>
-              <option value="brave">Brave</option>
-              <option value="opera">Opera</option>
-              <option value="operagx">Opera GX</option>
-              <option value="vivaldi">Vivaldi</option>
-              <option value="safari">Safari</option>
-              <option value="arquivo">Arquivo de cookies (.txt)</option>
-            </select>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </div>
-        </div>
       </div>
-      <p class="hint-login" id="dicaLogin">Se o YouTube pedir para confirmar que você não é um robô, a página tenta usar o login do navegador em que você está. Você também pode escolher outro. O login só é usado para falar com o YouTube e não sai do seu computador.</p>
+      <p class="hint-qual" id="dicaQual">Cole um link para ver as resoluções e os quadros por segundo (fps) disponíveis nesse vídeo.</p>
 
-      <div class="arquivo" id="caixaArquivo" hidden>
-        <p class="arquivo-title">Enviar arquivo de cookies</p>
-        <ol>
-          <li>Instale no seu navegador a extensão <a href="https://github.com/kairi003/Get-cookies.txt-LOCALLY" target="_blank" rel="noopener">Get cookies.txt LOCALLY</a>. No Opera GX, ela funciona pela Chrome Web Store.</li>
-          <li>Abra o <a href="https://www.youtube.com" target="_blank" rel="noopener">YouTube</a> logado na sua conta, clique na extensão e depois em <b>Export</b>.</li>
-          <li>Envie aqui o arquivo que ela baixou.</li>
-        </ol>
-        <div class="arquivo-row">
-          <label class="pill" for="arquivoCookies">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
-            Escolher arquivo
-          </label>
-          <input type="file" id="arquivoCookies" accept=".txt,text/plain" hidden>
-          <span class="arquivo-status" id="arquivoStatus">Nenhum arquivo enviado.</span>
-        </div>
-        <p class="hint">O servidor guarda só os cookies do YouTube e do Google, em <b>servidor/cookies.txt</b>. Esse arquivo é o seu login: não compartilhe. Se o YouTube voltar a pedir login, envie um arquivo novo.</p>
-      </div>
-
-      <button class="cta" type="submit" id="baixar" disabled>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-        Baixar
-      </button>
       <p class="warn" id="avisoJs" hidden>O Deno não foi encontrado no seu computador. O yt-dlp precisa dele para ler o YouTube, então os downloads podem falhar. Veja como instalar em <a href="#como-usar">Como usar</a> e abra o servidor de novo.</p>
       <p class="warn" id="avisoFfmpeg" hidden>O FFmpeg não foi encontrado no seu computador. Sem ele, o MP3 não funciona e o MP4 pode sair em qualidade menor. Veja como instalar em <a href="#como-usar">Como usar</a>.</p>
     </form>
@@ -153,29 +109,95 @@
     <div class="section-head">
       <h2 class="section-title" id="t-downloads">Downloads</h2>
       <div class="section-actions">
-        <button class="pill small" type="button" id="abrirPasta" disabled>Abrir pasta</button>
         <button class="pill small" type="button" id="limpar" disabled>Limpar concluídos</button>
       </div>
     </div>
     <div class="card list" id="lista">
       <p class="empty" id="vazio">Nenhum download nesta sessão.</p>
     </div>
-    <p class="pasta" id="pasta" hidden></p>
+  </section>
+
+  <section id="configuracoes" class="wrap" aria-labelledby="t-config">
+    <h2 class="section-title" id="t-config">Configurações</h2>
+    <div class="card config">
+
+      <div class="config-row" id="grupoLogin">
+        <div class="config-text">
+          <label class="config-label" for="navegador">Login do YouTube</label>
+          <p class="config-desc">Às vezes o YouTube pede para confirmar que você não é um robô. Quando isso acontece, a página tenta usar sozinha o login do navegador em que você está. Se não funcionar, escolha aqui outro navegador em que você esteja logado no YouTube. O login só é usado para falar com o YouTube e não sai do seu computador.</p>
+        </div>
+        <div class="select-wrap">
+          <select class="select" id="navegador" disabled>
+            <option value="">Sem login</option>
+            <option value="firefox">Firefox (recomendado)</option>
+            <option value="chrome">Chrome</option>
+            <option value="edge">Edge</option>
+            <option value="brave">Brave</option>
+            <option value="opera">Opera</option>
+            <option value="operagx">Opera GX</option>
+            <option value="vivaldi">Vivaldi</option>
+            <option value="safari">Safari</option>
+            <option value="arquivo">Arquivo de cookies (.txt)</option>
+          </select>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+      </div>
+
+      <div class="config-note">
+        <p><b>Qual escolher?</b> O Firefox funciona mesmo aberto. No Windows, Chrome, Edge, Brave, Opera e Opera GX bloqueiam a leitura do login enquanto estão abertos. Se você usa um deles, escolha <b>Arquivo de cookies</b>.</p>
+      </div>
+
+      <div class="arquivo" id="caixaArquivo" hidden>
+        <p class="arquivo-title">Enviar arquivo de cookies</p>
+        <ol>
+          <li>Instale no seu navegador a extensão <a href="https://github.com/kairi003/Get-cookies.txt-LOCALLY" target="_blank" rel="noopener">Get cookies.txt LOCALLY</a>. No Opera GX, ela funciona pela Chrome Web Store.</li>
+          <li>Abra o <a href="https://www.youtube.com" target="_blank" rel="noopener">YouTube</a> logado na sua conta, clique na extensão e depois em <b>Export</b>.</li>
+          <li>Envie aqui o arquivo que ela baixou.</li>
+        </ol>
+        <div class="arquivo-row">
+          <label class="pill" for="arquivoCookies" tabindex="0" id="botaoArquivo">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            Escolher arquivo
+          </label>
+          <input type="file" id="arquivoCookies" accept=".txt,text/plain" hidden>
+          <span class="arquivo-status" id="arquivoStatus">Nenhum arquivo enviado.</span>
+        </div>
+        <p class="hint">O servidor guarda só os cookies do YouTube e do Google, em <b>servidor/cookies.txt</b>. Esse arquivo é o seu login: não compartilhe. Se o YouTube voltar a pedir login, envie um arquivo novo.</p>
+      </div>
+
+      <div class="config-row">
+        <div class="config-text">
+          <p class="config-label">Pasta dos downloads</p>
+          <p class="config-desc" id="pasta">Disponível quando o servidor estiver conectado.</p>
+        </div>
+        <button class="pill" type="button" id="abrirPasta" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+          Abrir pasta
+        </button>
+      </div>
+
+    </div>
   </section>
 
   <section id="como-usar" class="wrap" aria-labelledby="t-como">
     <h2 class="section-title" id="t-como">Como usar</h2>
+    <p class="section-lead">Qualquer pessoa pode usar o Baixador YT. Ele não roda num servidor na internet: cada pessoa instala um servidor pequeno no próprio computador, e esta página conversa com ele. Os passos abaixo só precisam ser feitos uma vez. Depois, basta abrir o servidor e esta página.</p>
     <div class="steps">
       <article class="card step">
         <span class="num">1</span>
-        <h3>Instale o Python, o FFmpeg e o Deno</h3>
-        <p>Baixe o Python 3 em <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a>. No Windows, marque <b>Add Python to PATH</b> na instalação.</p>
-        <p>O FFmpeg converte os arquivos e o Deno ajuda o yt-dlp a ler o YouTube. Instale os dois pelo terminal e depois feche e abra o terminal de novo:</p>
+        <h3>Instale o Python</h3>
+        <p>Baixe o Python 3 em <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a> e instale.</p>
+        <p>No Windows, marque a opção <b>Add Python to PATH</b> na primeira tela da instalação. Sem ela, o servidor não abre.</p>
+      </article>
+      <article class="card step">
+        <span class="num">2</span>
+        <h3>Instale o FFmpeg e o Deno</h3>
+        <p>O FFmpeg converte os arquivos para MP4 e MP3. O Deno ajuda a ler o YouTube. Abra o terminal (no Windows, o <b>PowerShell</b>), rode os comandos do seu sistema e depois feche o terminal.</p>
         <pre><code>Windows:
 winget install ffmpeg
 winget install DenoLand.Deno
 
-Mac:
+Mac (com Homebrew):
 brew install ffmpeg deno
 
 Linux:
@@ -183,16 +205,17 @@ sudo apt install ffmpeg
 curl -fsSL https://deno.land/install.sh | sh</code></pre>
       </article>
       <article class="card step">
-        <span class="num">2</span>
-        <h3>Baixe este projeto</h3>
-        <p>No <a href="https://github.com/gomescarlos/baixador-yt" target="_blank" rel="noopener">repositório</a>, clique em <b>Code</b> e depois em <b>Download ZIP</b>. Extraia em qualquer pasta. Isso só precisa ser feito uma vez.</p>
+        <span class="num">3</span>
+        <h3>Baixe o Baixador YT</h3>
+        <p><a href="https://github.com/gomescarlos/baixador-yt/archive/refs/heads/main.zip">Baixe o arquivo ZIP</a> e extraia numa pasta fácil de achar, como Documentos.</p>
+        <p>Para atualizar no futuro, baixe o ZIP de novo e substitua a pasta.</p>
       </article>
       <article class="card step">
-        <span class="num">3</span>
-        <h3>Inicie o servidor</h3>
-        <p>Dê dois cliques em <b>iniciar.bat</b> (Windows) ou <b>iniciar.command</b> (Mac). Na primeira vez ele instala o yt-dlp sozinho. Depois, a página abre e conecta.</p>
-        <p>Deixe a janela do servidor aberta enquanto estiver usando.</p>
-        <p>Se o YouTube pedir login, a página tenta usar o do navegador em que você está. Firefox funciona aberto. Chrome, Edge, Opera e Opera GX no Windows precisam estar fechados, então neles use a opção <b>Arquivo de cookies</b>.</p>
+        <span class="num">4</span>
+        <h3>Inicie e use</h3>
+        <p>Na pasta extraída, dê dois cliques em <b>iniciar.bat</b> (Windows) ou <b>iniciar.command</b> (Mac). Na primeira vez ele instala o yt-dlp, o que leva alguns segundos. Depois esta página abre e conecta sozinha.</p>
+        <p>Se o Windows mostrar um aviso de segurança, confirme que quer executar (às vezes é preciso clicar antes em <b>Mais informações</b>). No Mac, se ele não abrir, clique com o botão direito no arquivo e escolha <b>Abrir</b>.</p>
+        <p>Deixe a janela do servidor aberta enquanto estiver usando. No Chrome, Edge e Opera, aceite o pedido de <b>acesso à rede local</b> na primeira vez.</p>
       </article>
     </div>
     <p class="fine">Use para os seus próprios vídeos, conteúdo liberado pelo autor ou uso pessoal. Os termos do YouTube não permitem baixar e redistribuir conteúdo de terceiros.</p>
