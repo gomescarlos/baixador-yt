@@ -13,11 +13,14 @@
     preview: $('#preview'), prevImg: $('#prevImg'), prevTitulo: $('#prevTitulo'), prevMeta: $('#prevMeta'),
     msg: $('#msg'), qualVideo: $('#qualVideo'), qualAudio: $('#qualAudio'), avisoFfmpeg: $('#avisoFfmpeg'),
     avisoJs: $('#avisoJs'), navegador: $('#navegador'), grupoLogin: $('#grupoLogin'),
+    caixaArquivo: $('#caixaArquivo'), arquivoCookies: $('#arquivoCookies'), arquivoStatus: $('#arquivoStatus'),
     lista: $('#lista'), vazio: $('#vazio'), limpar: $('#limpar'), abrirPasta: $('#abrirPasta'), pasta: $('#pasta'),
     tpl: $('#tplItem'),
   };
 
   let online = false;
+  let detectado = '';      // navegador em que a página está aberta, se estiver instalado no computador
+  let tentouAuto = false;  // já tentou usar o login desse navegador sozinho
   let info = null;         // dados do vídeo do link atual
   let infoUrl = '';
   let infoPedido = 0;
@@ -53,7 +56,9 @@
         el.offline.hidden = true;
         el.abrirPasta.disabled = false;
         el.navegador.disabled = false;
+        prepararNavegadores(s.instalados || []);
         el.navegador.value = s.navegador || '';
+        mostrarArquivo(s.arquivo_cookies);
         atualizarBotao();
         carregarTarefas();
         if (el.url.value.trim()) buscarInfo();
@@ -132,6 +137,12 @@
       el.preview.classList.remove('is-loading');
       infoUrl = '';
       mostrarMsg(online ? `Não foi possível ler esse vídeo. ${e.message}` : '');
+      if (e.codigo === 'login' && !el.navegador.value && detectado && !tentouAuto) {
+        tentouAuto = true;
+        mostrarMsg(`O YouTube pediu login. Tentando com o login do ${NOMES[detectado]}...`);
+        await escolherNavegador(detectado);
+        return;
+      }
       if (['login', 'cookies'].includes(e.codigo)) destacarLogin();
     }
     atualizarBotao();
@@ -164,15 +175,92 @@
     el.grupoLogin.classList.add('is-alert');
   }
 
-  el.navegador.addEventListener('change', async () => {
+  const NOMES = {
+    firefox: 'Firefox', chrome: 'Chrome', edge: 'Edge', brave: 'Brave', opera: 'Opera',
+    operagx: 'Opera GX', vivaldi: 'Vivaldi', safari: 'Safari', chromium: 'Chromium',
+  };
+
+  // Descobre em qual navegador a página está aberta.
+  function navegadorAtual() {
+    const ua = navigator.userAgent;
+    const marcas = (navigator.userAgentData?.brands || []).map((b) => b.brand).join('|');
+    if (/Opera GX/i.test(marcas)) return 'operagx';
+    if (/OPR\/|Opera/.test(ua) || /Opera/.test(marcas)) return 'opera';
+    if (/Edg\//.test(ua)) return 'edge';
+    if (navigator.brave) return 'brave';
+    if (/Vivaldi/.test(ua)) return 'vivaldi';
+    if (/Firefox\//.test(ua)) return 'firefox';
+    if (/Safari\//.test(ua) && !/Chrome|Chromium/.test(ua)) return 'safari';
+    if (/Chrome\//.test(ua)) return 'chrome';
+    return '';
+  }
+
+  // Marca na lista os navegadores instalados e o que está em uso.
+  function prepararNavegadores(instalados) {
+    let atual = navegadorAtual();
+    // O Opera e o Opera GX se identificam igual para os sites; o servidor sabe qual está instalado.
+    if (atual === 'opera' && !instalados.includes('opera') && instalados.includes('operagx')) atual = 'operagx';
+    if (atual === 'operagx' && !instalados.includes('operagx') && instalados.includes('opera')) atual = 'opera';
+    detectado = instalados.includes(atual) ? atual : '';
+    for (const op of el.navegador.options) {
+      if (!op.dataset.nome) op.dataset.nome = op.textContent;
+      const v = op.value;
+      if (!v || v === 'arquivo') continue;
+      const tem = instalados.includes(v);
+      op.disabled = !tem;
+      op.textContent = op.dataset.nome + (v === detectado ? ' (este navegador)' : tem ? '' : ' (não encontrado)');
+    }
+  }
+
+  function mostrarArquivo(enviado) {
+    el.caixaArquivo.hidden = el.navegador.value !== 'arquivo';
+    if (enviado !== undefined) {
+      el.arquivoStatus.textContent = enviado ? 'Arquivo enviado. Para trocar, escolha outro.' : 'Nenhum arquivo enviado.';
+      el.arquivoStatus.className = 'arquivo-status' + (enviado ? ' ok' : '');
+    }
+  }
+
+  async function escolherNavegador(valor) {
     el.grupoLogin.classList.remove('is-alert');
+    el.navegador.value = valor;
+    mostrarArquivo();
     try {
-      await post('/api/config', { navegador: el.navegador.value });
+      await post('/api/config', { navegador: valor });
       infoUrl = '';
+      if (valor === 'arquivo' && el.arquivoStatus.classList.contains('ok') === false) {
+        mostrarMsg('');
+        return;
+      }
       if (el.url.value.trim()) buscarInfo();
       else mostrarMsg('');
     } catch (e) {
       mostrarMsg(`Não foi possível salvar a escolha. ${e.message}`);
+    }
+  }
+
+  el.navegador.addEventListener('change', () => escolherNavegador(el.navegador.value));
+
+  el.arquivoCookies.addEventListener('change', async () => {
+    const arquivo = el.arquivoCookies.files[0];
+    el.arquivoCookies.value = '';
+    if (!arquivo) return;
+    if (arquivo.size > 1_500_000) {
+      el.arquivoStatus.textContent = 'Arquivo grande demais para um cookies.txt.';
+      el.arquivoStatus.className = 'arquivo-status err';
+      return;
+    }
+    el.arquivoStatus.textContent = 'Enviando...';
+    el.arquivoStatus.className = 'arquivo-status';
+    try {
+      const r = await post('/api/cookies', { conteudo: await arquivo.text() });
+      el.arquivoStatus.textContent = `Arquivo enviado: ${r.cookies} cookies do YouTube e do Google.`;
+      el.arquivoStatus.className = 'arquivo-status ok';
+      el.navegador.value = 'arquivo';
+      infoUrl = '';
+      if (el.url.value.trim()) buscarInfo();
+    } catch (e) {
+      el.arquivoStatus.textContent = e.message;
+      el.arquivoStatus.className = 'arquivo-status err';
     }
   });
 

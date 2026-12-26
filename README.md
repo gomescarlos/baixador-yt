@@ -34,14 +34,29 @@ python servidor/servidor.py --sem-navegador       não abre o navegador
 
 ### Se aparecer "confirme que você não é um robô"
 
-O YouTube às vezes exige login. Na página, em **Login do YouTube**, escolha o navegador em que você
-está logado no YouTube. O servidor lê o login direto desse navegador, e ele não sai do seu computador.
-A escolha fica salva em `servidor/config.json`.
+O YouTube às vezes exige login. Quando isso acontece, a página tenta sozinha usar o login do
+navegador em que ela está aberta. Você também pode escolher em **Login do YouTube**. A escolha fica
+salva em `servidor/config.json`.
 
-- O **Firefox** é o que funciona melhor.
-- No Windows, o Chrome e o Edge costumam bloquear a leitura do login. Se for usá-los, feche o
-  navegador por completo antes de baixar.
-- O login é da sua conta. Evite baixar muitos vídeos em sequência, para o YouTube não estranhar.
+Uma página na internet não consegue ler o login de outro site, nem do YouTube. Por isso quem lê o
+login é o servidor, direto dos arquivos do navegador no seu computador. Isso tem um limite:
+
+- O **Firefox** funciona mesmo aberto.
+- **Chrome, Edge, Brave, Opera e Opera GX** travam esses arquivos enquanto estão abertos no Windows,
+  e o Chrome e o Edge ainda protegem o login contra leitura de outros programas.
+  Nesses navegadores, use a opção **Arquivo de cookies**.
+
+#### Arquivo de cookies
+
+1. Instale a extensão [Get cookies.txt LOCALLY](https://github.com/kairi003/Get-cookies.txt-LOCALLY)
+   (no Opera GX, pela Chrome Web Store).
+2. Abra o YouTube logado, clique na extensão e em **Export**.
+3. Na página, escolha **Arquivo de cookies** e envie o arquivo.
+
+O servidor guarda só os cookies do YouTube e do Google em `servidor/cookies.txt`, que fica fora do
+Git. Esse arquivo é o seu login: não compartilhe. Se o YouTube voltar a pedir login, envie um novo.
+
+O login é da sua conta. Evite baixar muitos vídeos em sequência, para o YouTube não estranhar.
 
 ### Se a página não conectar
 

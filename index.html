@@ -111,14 +111,34 @@
               <option value="edge">Edge</option>
               <option value="brave">Brave</option>
               <option value="opera">Opera</option>
+              <option value="operagx">Opera GX</option>
               <option value="vivaldi">Vivaldi</option>
               <option value="safari">Safari</option>
+              <option value="arquivo">Arquivo de cookies (.txt)</option>
             </select>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </div>
         </div>
       </div>
-      <p class="hint-login">Se o YouTube pedir para confirmar que você não é um robô, escolha o navegador em que você está logado no YouTube. O servidor usa esse login só para falar com o YouTube, e ele não sai do seu computador.</p>
+      <p class="hint-login" id="dicaLogin">Se o YouTube pedir para confirmar que você não é um robô, a página tenta usar o login do navegador em que você está. Você também pode escolher outro. O login só é usado para falar com o YouTube e não sai do seu computador.</p>
+
+      <div class="arquivo" id="caixaArquivo" hidden>
+        <p class="arquivo-title">Enviar arquivo de cookies</p>
+        <ol>
+          <li>Instale no seu navegador a extensão <a href="https://github.com/kairi003/Get-cookies.txt-LOCALLY" target="_blank" rel="noopener">Get cookies.txt LOCALLY</a>. No Opera GX, ela funciona pela Chrome Web Store.</li>
+          <li>Abra o <a href="https://www.youtube.com" target="_blank" rel="noopener">YouTube</a> logado na sua conta, clique na extensão e depois em <b>Export</b>.</li>
+          <li>Envie aqui o arquivo que ela baixou.</li>
+        </ol>
+        <div class="arquivo-row">
+          <label class="pill" for="arquivoCookies">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            Escolher arquivo
+          </label>
+          <input type="file" id="arquivoCookies" accept=".txt,text/plain" hidden>
+          <span class="arquivo-status" id="arquivoStatus">Nenhum arquivo enviado.</span>
+        </div>
+        <p class="hint">O servidor guarda só os cookies do YouTube e do Google, em <b>servidor/cookies.txt</b>. Esse arquivo é o seu login: não compartilhe. Se o YouTube voltar a pedir login, envie um arquivo novo.</p>
+      </div>
 
       <button class="cta" type="submit" id="baixar" disabled>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
@@ -172,7 +192,7 @@ curl -fsSL https://deno.land/install.sh | sh</code></pre>
         <h3>Inicie o servidor</h3>
         <p>Dê dois cliques em <b>iniciar.bat</b> (Windows) ou <b>iniciar.command</b> (Mac). Na primeira vez ele instala o yt-dlp sozinho. Depois, a página abre e conecta.</p>
         <p>Deixe a janela do servidor aberta enquanto estiver usando.</p>
-        <p>Se o YouTube pedir login, escolha seu navegador em <b>Login do YouTube</b>. O Firefox é o que funciona melhor. No Windows, feche o navegador antes de baixar.</p>
+        <p>Se o YouTube pedir login, a página tenta usar o do navegador em que você está. Firefox funciona aberto. Chrome, Edge, Opera e Opera GX no Windows precisam estar fechados, então neles use a opção <b>Arquivo de cookies</b>.</p>
       </article>
     </div>
     <p class="fine">Use para os seus próprios vídeos, conteúdo liberado pelo autor ou uso pessoal. Os termos do YouTube não permitem baixar e redistribuir conteúdo de terceiros.</p>

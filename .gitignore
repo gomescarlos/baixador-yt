@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 .DS_Store
 servidor/config.json
+servidor/cookies.txt
