@@ -12,15 +12,14 @@
     form: $('#form'), url: $('#url'), baixar: $('#baixar'), dicaQual: $('#dicaQual'),
     preview: $('#preview'), prevImg: $('#prevImg'), prevTitulo: $('#prevTitulo'), prevMeta: $('#prevMeta'),
     msg: $('#msg'), qualVideo: $('#qualVideo'), qualAudio: $('#qualAudio'), avisoFfmpeg: $('#avisoFfmpeg'),
-    avisoJs: $('#avisoJs'), navegador: $('#navegador'), grupoLogin: $('#grupoLogin'),
-    caixaArquivo: $('#caixaArquivo'), arquivoCookies: $('#arquivoCookies'), arquivoStatus: $('#arquivoStatus'),
+    avisoJs: $('#avisoJs'), grupoLogin: $('#grupoLogin'),
+    arquivoCookies: $('#arquivoCookies'), arquivoStatus: $('#arquivoStatus'),
+    botaoArquivoTexto: $('#botaoArquivoTexto'), removerCookies: $('#removerCookies'),
     lista: $('#lista'), vazio: $('#vazio'), limpar: $('#limpar'), abrirPasta: $('#abrirPasta'), pasta: $('#pasta'),
     tpl: $('#tplItem'),
   };
 
   let online = false;
-  let detectado = '';      // navegador em que a página está aberta, se estiver instalado no computador
-  let tentouAuto = false;  // já tentou usar o login desse navegador sozinho
   let info = null;         // dados do vídeo do link atual
   let infoUrl = '';
   let infoPedido = 0;
@@ -55,10 +54,8 @@
         el.statusTexto.textContent = `Servidor local conectado · yt-dlp ${s.ytdlp}`;
         el.offline.hidden = true;
         el.abrirPasta.disabled = false;
-        el.navegador.disabled = false;
-        prepararNavegadores(s.instalados || []);
-        el.navegador.value = s.navegador || '';
-        mostrarArquivo(s.arquivo_cookies);
+        el.removerCookies.disabled = false;
+        mostrarCookies(s.cookies);
         atualizarBotao();
         carregarTarefas();
         if (el.url.value.trim()) buscarInfo();
@@ -74,7 +71,7 @@
         el.offline.hidden = false;
         el.abrirPasta.disabled = true;
         el.limpar.disabled = true;
-        el.navegador.disabled = true;
+        el.removerCookies.disabled = true;
         atualizarBotao();
       }
     }
@@ -193,12 +190,6 @@
       el.preview.classList.remove('is-loading');
       infoUrl = '';
       mostrarMsg(online ? `Não foi possível ler esse vídeo. ${e.message}` : '');
-      if (e.codigo === 'login' && !el.navegador.value && detectado && !tentouAuto) {
-        tentouAuto = true;
-        mostrarMsg(`O YouTube pediu login. Tentando com o login do ${NOMES[detectado]}...`);
-        await escolherNavegador(detectado);
-        return;
-      }
       if (['login', 'cookies'].includes(e.codigo)) {
         mostrarMsg(`Não foi possível ler esse vídeo. ${e.message}`, true);
         destacarLogin();
@@ -224,77 +215,32 @@
     el.grupoLogin.classList.add('is-alert');
   }
 
-  const NOMES = {
-    firefox: 'Firefox', chrome: 'Chrome', edge: 'Edge', brave: 'Brave', opera: 'Opera',
-    operagx: 'Opera GX', vivaldi: 'Vivaldi', safari: 'Safari', chromium: 'Chromium',
-  };
-
-  // Descobre em qual navegador a página está aberta.
-  function navegadorAtual() {
-    const ua = navigator.userAgent;
-    const marcas = (navigator.userAgentData?.brands || []).map((b) => b.brand).join('|');
-    if (/Opera GX/i.test(marcas)) return 'operagx';
-    if (/OPR\/|Opera/.test(ua) || /Opera/.test(marcas)) return 'opera';
-    if (/Edg\//.test(ua)) return 'edge';
-    if (navigator.brave) return 'brave';
-    if (/Vivaldi/.test(ua)) return 'vivaldi';
-    if (/Firefox\//.test(ua)) return 'firefox';
-    if (/Safari\//.test(ua) && !/Chrome|Chromium/.test(ua)) return 'safari';
-    if (/Chrome\//.test(ua)) return 'chrome';
-    return '';
+  function dataHora(ms) {
+    const d = new Date(ms);
+    return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   }
 
-  // Marca na lista os navegadores instalados e o que está em uso.
-  function prepararNavegadores(instalados) {
-    let atual = navegadorAtual();
-    // O Opera e o Opera GX se identificam igual para os sites; o servidor sabe qual está instalado.
-    if (atual === 'opera' && !instalados.includes('opera') && instalados.includes('operagx')) atual = 'operagx';
-    if (atual === 'operagx' && !instalados.includes('operagx') && instalados.includes('opera')) atual = 'opera';
-    detectado = instalados.includes(atual) ? atual : '';
-    for (const op of el.navegador.options) {
-      if (!op.dataset.nome) op.dataset.nome = op.textContent;
-      const v = op.value;
-      if (!v || v === 'arquivo') continue;
-      const tem = instalados.includes(v);
-      op.disabled = !tem;
-      op.textContent = op.dataset.nome + (v === detectado ? ' (este navegador)' : tem ? '' : ' (não encontrado)');
-    }
+  function mostrarCookies(c) {
+    const enviado = Boolean(c && c.enviado);
+    el.arquivoStatus.textContent = enviado
+      ? `Arquivo enviado em ${dataHora(c.data)} · ${c.quantidade} cookies do YouTube e do Google.`
+      : 'Nenhum arquivo enviado. A ferramenta vai tentar baixar sem login.';
+    el.arquivoStatus.className = 'arquivo-status' + (enviado ? ' ok' : '');
+    el.botaoArquivoTexto.textContent = enviado ? 'Trocar arquivo' : 'Enviar arquivo';
+    el.removerCookies.hidden = !enviado;
   }
-
-  function mostrarArquivo(enviado) {
-    el.caixaArquivo.hidden = el.navegador.value !== 'arquivo';
-    if (enviado !== undefined) {
-      el.arquivoStatus.textContent = enviado ? 'Arquivo enviado. Para trocar, escolha outro.' : 'Nenhum arquivo enviado.';
-      el.arquivoStatus.className = 'arquivo-status' + (enviado ? ' ok' : '');
-    }
-  }
-
-  async function escolherNavegador(valor) {
-    el.grupoLogin.classList.remove('is-alert');
-    el.navegador.value = valor;
-    mostrarArquivo();
-    try {
-      await post('/api/config', { navegador: valor });
-      infoUrl = '';
-      if (valor === 'arquivo' && el.arquivoStatus.classList.contains('ok') === false) {
-        mostrarMsg('');
-        return;
-      }
-      if (el.url.value.trim()) buscarInfo();
-      else mostrarMsg('');
-    } catch (e) {
-      mostrarMsg(`Não foi possível salvar a escolha. ${e.message}`);
-    }
-  }
-
-  el.navegador.addEventListener('change', () => escolherNavegador(el.navegador.value));
 
   el.arquivoCookies.addEventListener('change', async () => {
     const arquivo = el.arquivoCookies.files[0];
     el.arquivoCookies.value = '';
     if (!arquivo) return;
     if (arquivo.size > 1_500_000) {
-      el.arquivoStatus.textContent = 'Arquivo grande demais para um cookies.txt.';
+      el.arquivoStatus.textContent = 'Arquivo grande demais para um arquivo de cookies.';
+      el.arquivoStatus.className = 'arquivo-status err';
+      return;
+    }
+    if (!online) {
+      el.arquivoStatus.textContent = 'Inicie o servidor antes de enviar o arquivo.';
       el.arquivoStatus.className = 'arquivo-status err';
       return;
     }
@@ -302,11 +248,20 @@
     el.arquivoStatus.className = 'arquivo-status';
     try {
       const r = await post('/api/cookies', { conteudo: await arquivo.text() });
-      el.arquivoStatus.textContent = `Arquivo enviado: ${r.cookies} cookies do YouTube e do Google.`;
-      el.arquivoStatus.className = 'arquivo-status ok';
-      el.navegador.value = 'arquivo';
+      mostrarCookies(r.cookies);
+      el.grupoLogin.classList.remove('is-alert');
       infoUrl = '';
       if (el.url.value.trim()) buscarInfo();
+    } catch (e) {
+      el.arquivoStatus.textContent = e.message;
+      el.arquivoStatus.className = 'arquivo-status err';
+    }
+  });
+
+  el.removerCookies.addEventListener('click', async () => {
+    try {
+      await post('/api/cookies/remover');
+      mostrarCookies({ enviado: false });
     } catch (e) {
       el.arquivoStatus.textContent = e.message;
       el.arquivoStatus.className = 'arquivo-status err';

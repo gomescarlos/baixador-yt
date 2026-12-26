@@ -47,88 +47,30 @@ RAIZ_SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PASTA_PADRAO = os.path.join(os.path.expanduser("~"), "Downloads", "Baixador YT")
 
 QUALIDADES_AUDIO = {"128", "192", "256", "320"}
-NAVEGADORES = {"", "firefox", "chrome", "edge", "brave", "opera", "operagx", "safari", "vivaldi",
-               "chromium", "arquivo"}
-NOMES = {"firefox": "Firefox", "chrome": "Chrome", "edge": "Edge", "brave": "Brave", "opera": "Opera",
-         "operagx": "Opera GX", "safari": "Safari", "vivaldi": "Vivaldi", "chromium": "Chromium",
-         "arquivo": "arquivo de cookies"}
 PASTA_SERVIDOR = os.path.dirname(os.path.abspath(__file__))
-ARQUIVO_CONFIG = os.path.join(PASTA_SERVIDOR, "config.json")
 ARQUIVO_COOKIES = os.path.join(PASTA_SERVIDOR, "cookies.txt")
 DOMINIOS_COOKIES = ("youtube.com", "google.com")
 
 tarefas = {}
 trava = threading.Lock()
-config = {"pasta": PASTA_PADRAO, "navegador": ""}
-
-
-def carregar_config():
-    try:
-        with open(ARQUIVO_CONFIG, encoding="utf-8") as f:
-            salvo = json.load(f)
-        if salvo.get("navegador") in NAVEGADORES:
-            config["navegador"] = salvo["navegador"]
-    except (OSError, ValueError):
-        pass
-
-
-def salvar_config():
-    try:
-        with open(ARQUIVO_CONFIG, "w", encoding="utf-8") as f:
-            json.dump({"navegador": config["navegador"]}, f)
-    except OSError:
-        pass
-
-
-def pastas_navegadores():
-    """Onde cada navegador guarda o perfil neste sistema. Usado para saber quais estão instalados."""
-    casa = os.path.expanduser("~")
-    if sys.platform == "win32":
-        local = os.environ.get("LOCALAPPDATA", "")
-        roaming = os.environ.get("APPDATA", "")
-        return {
-            "firefox": [os.path.join(roaming, r"Mozilla\Firefox\Profiles")],
-            "chrome": [os.path.join(local, r"Google\Chrome\User Data")],
-            "edge": [os.path.join(local, r"Microsoft\Edge\User Data")],
-            "brave": [os.path.join(local, r"BraveSoftware\Brave-Browser\User Data")],
-            "opera": [os.path.join(roaming, r"Opera Software\Opera Stable")],
-            "operagx": [os.path.join(roaming, r"Opera Software\Opera GX Stable")],
-            "vivaldi": [os.path.join(local, r"Vivaldi\User Data")],
-            "chromium": [os.path.join(local, r"Chromium\User Data")],
-        }
-    if sys.platform == "darwin":
-        sup = os.path.join(casa, "Library", "Application Support")
-        return {
-            "firefox": [os.path.join(sup, "Firefox")],
-            "chrome": [os.path.join(sup, "Google", "Chrome")],
-            "edge": [os.path.join(sup, "Microsoft Edge")],
-            "brave": [os.path.join(sup, "BraveSoftware", "Brave-Browser")],
-            "opera": [os.path.join(sup, "com.operasoftware.Opera")],
-            "operagx": [os.path.join(sup, "com.operasoftware.OperaGX")],
-            "vivaldi": [os.path.join(sup, "Vivaldi")],
-            "chromium": [os.path.join(sup, "Chromium")],
-            "safari": [os.path.join(casa, "Library", "Cookies"),
-                       os.path.join(casa, "Library", "Containers", "com.apple.Safari")],
-        }
-    cfg = os.environ.get("XDG_CONFIG_HOME") or os.path.join(casa, ".config")
-    return {
-        "firefox": [os.path.join(casa, ".mozilla", "firefox"),
-                    os.path.join(casa, "snap", "firefox", "common", ".mozilla", "firefox")],
-        "chrome": [os.path.join(cfg, "google-chrome")],
-        "edge": [os.path.join(cfg, "microsoft-edge")],
-        "brave": [os.path.join(cfg, "BraveSoftware", "Brave-Browser")],
-        "opera": [os.path.join(cfg, "opera")],
-        "vivaldi": [os.path.join(cfg, "vivaldi")],
-        "chromium": [os.path.join(cfg, "chromium")],
-    }
-
-
-def navegadores_instalados():
-    return sorted(n for n, pastas in pastas_navegadores().items() if any(os.path.isdir(p) for p in pastas))
+config = {"pasta": PASTA_PADRAO}
 
 
 def tem_arquivo_cookies():
     return os.path.isfile(ARQUIVO_COOKIES)
+
+
+def info_arquivo_cookies():
+    """Data de envio e quantidade de cookies do arquivo salvo, para mostrar na página."""
+    if not tem_arquivo_cookies():
+        return {"enviado": False}
+    try:
+        with open(ARQUIVO_COOKIES, encoding="utf-8") as f:
+            total = sum(1 for linha in f if len(linha.rstrip("\n").split("\t")) == 7
+                        and (not linha.startswith("#") or linha.startswith("#HttpOnly_")))
+        return {"enviado": True, "quantidade": total, "data": int(os.path.getmtime(ARQUIVO_COOKIES) * 1000)}
+    except OSError:
+        return {"enviado": False}
 
 
 def filtrar_cookies(texto):
@@ -169,34 +111,25 @@ def traduzir_erro(e):
     """Transforma o erro do yt-dlp numa mensagem em português e num código para a página."""
     bruto = ANSI.sub("", str(e)).replace("ERROR: ", "").strip()
     bruto = re.sub(r"^\[[\w:]+\] [\w-]+: ", "", bruto)
-    nav = config["navegador"]
-    nome = NOMES.get(nav, "navegador")
+    tem = tem_arquivo_cookies()
     baixo = bruto.lower()
     if "confirm you" in baixo and "not a bot" in baixo:
-        if nav == "arquivo":
-            return ("login", "O YouTube recusou o arquivo de cookies. Ele pode ter expirado. Exporte um "
-                    "novo arquivo com o YouTube aberto e logado e envie de novo.")
-        if nav:
-            return ("login", f"O YouTube recusou o acesso mesmo com o login do {nome}. "
-                    "Abra o YouTube nesse navegador, confira se está logado, assista alguns segundos "
-                    "de qualquer vídeo e tente de novo.")
+        if tem:
+            return ("login", "O YouTube recusou o arquivo de cookies. Ele provavelmente expirou. "
+                    "Em Configurações, exporte um arquivo novo pela janela anônima e envie de novo.")
         return ("login", "O YouTube pediu login para confirmar que você não é um robô. "
-                "Em Configurações, no campo \"Login do YouTube\", escolha o navegador em que você está logado no YouTube e tente de novo.")
-    if "could not copy" in baixo and "cookie database" in baixo:
-        return ("cookies", f"O {nome} está aberto e trava o arquivo onde guarda o login. Feche o {nome} "
-                "por completo e tente de novo, ou escolha \"Arquivo de cookies\" em Configurações, que funciona com o "
-                "navegador aberto.")
-    if any(t in baixo for t in ("cookie", "decrypt", "keyring", "dpapi")):
-        return ("cookies", f"Não consegui ler o login do {nome}. No Windows, o Chrome e o Edge protegem o "
-                "login contra leitura de outros programas. Em Configurações, escolha o Firefox ou \"Arquivo de cookies\".")
+                "Em Configurações, envie o arquivo de cookies de uma conta secundária do YouTube e tente de novo.")
+    if "cookie" in baixo:
+        return ("cookies", "Não consegui ler o arquivo de cookies. Exporte de novo no formato Netscape "
+                "(o padrão da extensão) e envie em Configurações.")
     if "javascript runtime" in baixo or "n challenge" in baixo or "signature" in baixo:
         return ("js", "Falta o Deno, que o yt-dlp usa para ler o YouTube. Instale (veja \"Como usar\") "
                 "e abra o servidor de novo.")
     if "private video" in baixo or "video unavailable" in baixo:
         return ("indisponivel", "Este vídeo é privado ou não está disponível.")
     if "sign in to confirm your age" in baixo or "age-restricted" in baixo:
-        return ("login", "Este vídeo tem restrição de idade. Em Configurações, escolha no campo \"Login do YouTube\" "
-                "o navegador em que você está logado.")
+        return ("login", "Este vídeo tem restrição de idade e só baixa com login. "
+                "Envie o arquivo de cookies em Configurações.")
     if "unsupported url" in baixo:
         return ("url", "Esse link não é de um vídeo do YouTube.")
     bruto = bruto.split("; please report this issue")[0].split(". See  https://")[0].split(". See https://")[0]
@@ -229,17 +162,8 @@ def opcoes_base():
         "logger": _LoggerSilencioso(),
         "js_runtimes": {"deno": {}, "node": {}},
     }
-    nav = config["navegador"]
-    if nav == "arquivo":
-        if tem_arquivo_cookies():
-            opcoes["cookiefile"] = ARQUIVO_COOKIES
-    elif nav == "operagx":
-        # O yt-dlp não conhece o Opera GX pelo nome, mas lê o perfil dele como se fosse o Opera.
-        pasta = next((p for p in pastas_navegadores().get("operagx", []) if os.path.isdir(p)), None)
-        if pasta:
-            opcoes["cookiesfrombrowser"] = ("opera", pasta)
-    elif nav:
-        opcoes["cookiesfrombrowser"] = (nav,)
+    if tem_arquivo_cookies():
+        opcoes["cookiefile"] = ARQUIVO_COOKIES
     return opcoes
 
 
@@ -418,9 +342,7 @@ class Manipulador(BaseHTTPRequestHandler):
                 "ok": True,
                 "ffmpeg": ffmpeg_disponivel(),
                 "js": js_disponivel(),
-                "navegador": config["navegador"],
-                "instalados": navegadores_instalados(),
-                "arquivo_cookies": tem_arquivo_cookies(),
+                "cookies": info_arquivo_cookies(),
                 "ytdlp": yt_dlp.version.__version__,
                 "pasta": config["pasta"],
             })
@@ -493,13 +415,13 @@ class Manipulador(BaseHTTPRequestHandler):
             except Exception as e:  # noqa: BLE001
                 return self.responder(500, {"erro": str(e)})
 
-        if rota == "/api/config":
-            nav = str(dados.get("navegador", ""))
-            if nav not in NAVEGADORES:
-                return self.responder(400, {"erro": "Navegador inválido."})
-            config["navegador"] = nav
-            salvar_config()
-            return self.responder(200, {"ok": True, "navegador": nav})
+        if rota == "/api/cookies/remover":
+            try:
+                if tem_arquivo_cookies():
+                    os.remove(ARQUIVO_COOKIES)
+            except OSError as e:
+                return self.responder(500, {"erro": f"Não consegui remover o arquivo. {e}"})
+            return self.responder(200, {"ok": True})
 
         if rota == "/api/cookies":
             texto, total = filtrar_cookies(str(dados.get("conteudo", "")))
@@ -513,9 +435,7 @@ class Manipulador(BaseHTTPRequestHandler):
                     os.chmod(ARQUIVO_COOKIES, 0o600)
             except OSError as e:
                 return self.responder(500, {"erro": f"Não consegui salvar o arquivo. {e}"})
-            config["navegador"] = "arquivo"
-            salvar_config()
-            return self.responder(200, {"ok": True, "cookies": total})
+            return self.responder(200, {"ok": True, "cookies": info_arquivo_cookies()})
 
         if rota == "/api/limpar":
             with trava:
@@ -554,7 +474,6 @@ def main():
                         help="Abrir a página local (127.0.0.1) em vez do site publicado")
     args = parser.parse_args()
     config["pasta"] = os.path.abspath(os.path.expanduser(args.pasta))
-    carregar_config()
 
     try:
         servidor = ThreadingHTTPServer(("127.0.0.1", PORTA), Manipulador)
@@ -566,8 +485,8 @@ def main():
     print(f"  Site:    {SITE_PUBLICADO}")
     print(f"  Local:   http://127.0.0.1:{PORTA}")
     print(f"  Arquivos salvos em: {config['pasta']}")
-    if config["navegador"]:
-        print(f"  Login do YouTube: {NOMES.get(config['navegador'], config['navegador'])}")
+    if tem_arquivo_cookies():
+        print("  Login do YouTube: arquivo de cookies enviado")
     if not js_disponivel():
         print("  Aviso: Deno não encontrado. O YouTube pode recusar os downloads. Veja \"Como usar\" na página.")
     if not ffmpeg_disponivel():

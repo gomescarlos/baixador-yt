@@ -103,7 +103,8 @@ section{scroll-margin-top:calc(var(--header-top) + var(--header-h) + 24px)}
 
 /* ---------- Bloco principal ---------- */
 .intro{padding:32px 40px 40px}
-.intro-top{display:flex;justify-content:flex-end;margin-bottom:24px}
+.intro-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px}
+.intro-head .status{flex:none}
 h1{font-size:40px;font-weight:700;line-height:46px;letter-spacing:-.04em}
 .role{font-size:20px;line-height:28px;color:var(--muted);margin-top:5px}
 .lead{font-size:14px;line-height:21px;color:var(--muted);margin-top:20px}
@@ -164,19 +165,8 @@ h1{font-size:40px;font-weight:700;line-height:46px;letter-spacing:-.04em}
 
 .warn{margin-top:16px;font-size:13px;color:var(--accent)}
 
-.select-wrap{position:relative;display:inline-flex;align-items:center}
-.select{
-  appearance:none;-webkit-appearance:none;height:32px;padding:0 36px 0 14px;border-radius:8px;cursor:pointer;
-  background:var(--inset);border:1px solid var(--row);color:var(--txt);font:inherit;font-size:13px;
-  transition:border-color .2s var(--ease),box-shadow .3s var(--ease);
-}
-.select:hover:not(:disabled){border-color:var(--pill)}
-.select:focus{outline:none;border-color:var(--pill-hover)}
-.select:disabled{opacity:.45;cursor:not-allowed}
-.select option{background:var(--card)}
-.select-wrap svg{position:absolute;right:14px;pointer-events:none;color:var(--muted)}
-#grupoLogin.is-alert .select{border-color:var(--accent);box-shadow:0 0 0 3px rgba(253,197,0,.22);animation:chama 1.2s var(--ease) 2}
-@keyframes chama{50%{box-shadow:0 0 0 7px rgba(253,197,0,.08)}}
+#grupoLogin.is-alert{box-shadow:0 0 0 2px var(--accent);animation:chama 1.2s var(--ease) 2}
+@keyframes chama{50%{box-shadow:0 0 0 6px rgba(253,197,0,.25)}}
 .hint-qual{margin-top:12px;font-size:12px;color:var(--muted)}
 .chips .fps{color:var(--muted);font-size:11px;font-weight:400}
 .chips input:checked+span .fps{color:var(--title)}
@@ -185,26 +175,45 @@ h1{font-size:40px;font-weight:700;line-height:46px;letter-spacing:-.04em}
 /* ---------- Configurações ---------- */
 .config{padding:8px}
 .config-row{display:flex;align-items:center;justify-content:space-between;gap:24px;background:var(--row);border-radius:12px;padding:20px 24px}
-.config-row+.config-row,.config-note+.config-row,.arquivo+.config-row{margin-top:8px}
+.config-row+.config-row,.config-foot+.config-row{margin-top:8px}
 .config-text{flex:1;min-width:0}
 .config-label{display:block;font-weight:700;font-size:15px}
 .config-desc{color:var(--muted);font-size:13px;line-height:20px;margin-top:4px;overflow-wrap:anywhere}
-.config-row .select-wrap,.config-row>.pill{flex:none}
-.config-note{padding:14px 24px 6px;font-size:13px;line-height:20px;color:var(--muted)}
-.config-note b{color:var(--txt)}
-.config .arquivo{margin:8px 0 0;padding:20px 24px}
+.config-row>.pill,.config-actions{flex:none}
+.config-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.config-actions .pill{cursor:pointer}
+.pill.ghost{background:transparent;box-shadow:inset 0 0 0 1px var(--pill);color:var(--muted)}
+.pill.ghost:hover:not(:disabled){background:var(--pill);color:var(--txt)}
+.config-foot{font-size:12px;color:var(--muted);padding:14px 24px 6px}
+.config-foot b{color:var(--txt);font-weight:400}
 
-.arquivo{margin-top:16px;background:var(--inset);border-radius:12px;padding:18px 22px;animation:in .35s var(--ease)}
-.arquivo-title{font-weight:700;margin-bottom:8px}
-.arquivo ol{margin:0;padding-left:20px;color:var(--muted);line-height:23px;font-size:13px}
-.arquivo a{color:var(--txt);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(241,243,246,.35)}
-.arquivo a:hover{text-decoration-color:currentColor}
-.arquivo-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px}
-.arquivo-row .pill{cursor:pointer}
-.arquivo-status{font-size:13px;color:var(--muted)}
+.alerta{display:flex;gap:14px;align-items:flex-start;margin-top:8px;padding:16px 24px;border-radius:12px;
+  background:rgba(253,197,0,.08);box-shadow:inset 0 0 0 1px rgba(253,197,0,.35);color:var(--title);font-size:13px;line-height:20px}
+.alerta svg{color:var(--accent);margin-top:2px;width:20px;height:20px}
+.alerta-title{font-weight:700;color:var(--accent);font-size:14px;margin-bottom:2px}
+
+.acc{margin-top:8px;background:var(--row);border-radius:12px;padding:8px}
+.acc-title{font-weight:700;font-size:15px;padding:12px 16px 10px}
+.acc-item{border-radius:8px;background:var(--inset)}
+.acc-item+.acc-item{margin-top:6px}
+.acc-item summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;cursor:pointer;list-style:none;font-size:14px;border-radius:8px;transition:background-color .2s var(--ease)}
+.acc-item summary::-webkit-details-marker{display:none}
+.acc-item summary:hover{background:rgba(255,255,255,.03)}
+.acc-item .chev{color:var(--muted);transition:transform .3s var(--ease)}
+.acc-item[open] .chev{transform:rotate(180deg)}
+.acc-item[open] summary{color:var(--txt);font-weight:700}
+.acc-body{padding:2px 16px 16px;color:var(--muted);font-size:13px;line-height:21px}
+.acc-body ol{margin:0;padding-left:20px}
+.acc-body li+li{margin-top:4px}
+.acc-body p+ol,.acc-body ol+p{margin-top:10px}
+.acc-body b{color:var(--txt)}
+.acc-body a{color:var(--txt);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(241,243,246,.35)}
+.acc-body a:hover{text-decoration-color:currentColor}
+.acc-note{font-size:12px}
+
+.arquivo-status{font-size:13px;color:var(--muted);margin-top:10px}
 .arquivo-status.ok{color:var(--ok)}
 .arquivo-status.err{color:var(--err)}
-.arquivo .hint{margin-top:12px;font-size:12px;color:var(--muted)}
 
 /* ---------- Downloads ---------- */
 .section-head{position:relative}
@@ -262,8 +271,9 @@ h1{font-size:40px;font-weight:700;line-height:46px;letter-spacing:-.04em}
   .step .num{grid-row:auto;justify-self:start}
   .step h3{margin-top:14px}
   .config-row{flex-direction:column;align-items:stretch;gap:14px;padding:18px}
-  .config-row .select-wrap,.config-row .select,.config-row>.pill{width:100%}
-  .config-note{padding:14px 18px 6px}
+  .config-row>.pill,.config-actions{width:100%}
+  .alerta{padding:16px 18px}
+  .config-foot{padding:14px 18px 6px}
   .section-head{display:flex;flex-direction:column;align-items:center}
   .section-actions{position:static;transform:none;margin-bottom:16px}
   .section-title{margin-bottom:12px}

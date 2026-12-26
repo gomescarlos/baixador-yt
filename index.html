@@ -35,12 +35,12 @@
 <main id="conteudo">
 
   <section class="wrap card intro" aria-labelledby="titulo">
-    <div class="intro-top">
+    <div class="intro-head">
+      <h1 id="titulo">Baixador YT</h1>
       <p class="status" id="status" data-estado="verificando" role="status">
         <span class="dot" aria-hidden="true"></span><span id="statusTexto">Procurando o servidor local...</span>
       </p>
     </div>
-    <h1 id="titulo">Baixador YT</h1>
     <p class="role">Vídeo em MP4 ou áudio em MP3</p>
     <p class="lead">Cole o link de um vídeo do YouTube, escolha o formato e a qualidade. O download é feito pelo servidor que roda no seu computador, e o arquivo vai direto para a sua pasta de Downloads.</p>
     <p class="privacy">
@@ -127,47 +127,109 @@
 
       <div class="config-row" id="grupoLogin">
         <div class="config-text">
-          <label class="config-label" for="navegador">Login do YouTube</label>
-          <p class="config-desc">Às vezes o YouTube pede para confirmar que você não é um robô. Quando isso acontece, a página tenta usar sozinha o login do navegador em que você está. Se não funcionar, escolha aqui outro navegador em que você esteja logado no YouTube. O login só é usado para falar com o YouTube e não sai do seu computador.</p>
+          <p class="config-label">Arquivo de cookies do YouTube</p>
+          <p class="config-desc">O YouTube às vezes bloqueia downloads que parecem automáticos e pede login para confirmar que não é um robô. O arquivo de cookies é a forma de fazer esse login: ele contém a sessão de uma conta do YouTube, e o servidor usa essa sessão para falar com o YouTube. O arquivo fica só no seu computador e funciona com qualquer navegador. É opcional: sem ele, a ferramenta tenta baixar sem login.</p>
+          <p class="arquivo-status" id="arquivoStatus">Nenhum arquivo enviado.</p>
         </div>
-        <div class="select-wrap">
-          <select class="select" id="navegador" disabled>
-            <option value="">Sem login</option>
-            <option value="firefox">Firefox (recomendado)</option>
-            <option value="chrome">Chrome</option>
-            <option value="edge">Edge</option>
-            <option value="brave">Brave</option>
-            <option value="opera">Opera</option>
-            <option value="operagx">Opera GX</option>
-            <option value="vivaldi">Vivaldi</option>
-            <option value="safari">Safari</option>
-            <option value="arquivo">Arquivo de cookies (.txt)</option>
-          </select>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-        </div>
-      </div>
-
-      <div class="config-note">
-        <p><b>Qual escolher?</b> O Firefox funciona mesmo aberto. No Windows, Chrome, Edge, Brave, Opera e Opera GX bloqueiam a leitura do login enquanto estão abertos. Se você usa um deles, escolha <b>Arquivo de cookies</b>.</p>
-      </div>
-
-      <div class="arquivo" id="caixaArquivo" hidden>
-        <p class="arquivo-title">Enviar arquivo de cookies</p>
-        <ol>
-          <li>Instale no seu navegador a extensão <a href="https://github.com/kairi003/Get-cookies.txt-LOCALLY" target="_blank" rel="noopener">Get cookies.txt LOCALLY</a>. No Opera GX, ela funciona pela Chrome Web Store.</li>
-          <li>Abra o <a href="https://www.youtube.com" target="_blank" rel="noopener">YouTube</a> logado na sua conta, clique na extensão e depois em <b>Export</b>.</li>
-          <li>Envie aqui o arquivo que ela baixou.</li>
-        </ol>
-        <div class="arquivo-row">
+        <div class="config-actions">
           <label class="pill" for="arquivoCookies" tabindex="0" id="botaoArquivo">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
-            Escolher arquivo
+            <span id="botaoArquivoTexto">Enviar arquivo</span>
           </label>
           <input type="file" id="arquivoCookies" accept=".txt,text/plain" hidden>
-          <span class="arquivo-status" id="arquivoStatus">Nenhum arquivo enviado.</span>
+          <button class="pill ghost" type="button" id="removerCookies" hidden>Remover</button>
         </div>
-        <p class="hint">O servidor guarda só os cookies do YouTube e do Google, em <b>servidor/cookies.txt</b>. Esse arquivo é o seu login: não compartilhe. Se o YouTube voltar a pedir login, envie um arquivo novo.</p>
       </div>
+
+      <div class="alerta" role="note">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        <div>
+          <p class="alerta-title">Use uma conta secundária do YouTube</p>
+          <p>O YouTube pode bloquear, por um tempo ou de vez, contas usadas para baixar vídeos. Crie uma conta só para isso e exporte os cookies dela, nunca da sua conta principal. Baixe com moderação: muitos vídeos em sequência chamam atenção.</p>
+        </div>
+      </div>
+
+      <div class="acc">
+        <p class="acc-title">Como exportar o arquivo de cookies</p>
+          <details class="acc-item" open>
+            <summary>Passo a passo geral<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="acc-body">
+              <ol>
+                <li>Instale a extensão <b>Get cookies.txt LOCALLY</b> no seu navegador (veja abaixo o passo para cada um) e permita que ela funcione na janela anônima.</li>
+                <li>Abra uma <b>janela anônima</b> e entre no YouTube com a sua <b>conta secundária</b>.</li>
+                <li>Na mesma aba, acesse <a href="https://www.youtube.com/robots.txt" target="_blank" rel="noopener">youtube.com/robots.txt</a>. Deixe só essa aba aberta na janela anônima.</li>
+                <li>Clique no ícone da extensão (se não aparecer, procure no ícone de quebra-cabeça) e depois em <b>Export</b>. Ela salva um arquivo como <b>youtube.com_cookies.txt</b>.</li>
+                <li>Feche a janela anônima. Não entre de novo nessa conta nela, senão o YouTube troca os cookies e o arquivo para de funcionar.</li>
+                <li>Envie o arquivo aqui em cima, em <b>Enviar arquivo</b>.</li>
+              </ol>
+              <p class="acc-note">A janela anônima é o que faz o arquivo durar: o YouTube troca os cookies das abas que continuam abertas, e o arquivo exportado de uma aba normal costuma parar de funcionar rápido.</p>
+            </div>
+          </details>
+          <details class="acc-item">
+            <summary>Google Chrome<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="acc-body">
+              <ol>
+                <li>Abra a extensão na <a href="https://chromewebstore.google.com/detail/cclelndahbckbenkjhflpdbgdldlbecc" target="_blank" rel="noopener">Chrome Web Store</a> e clique em <b>Usar no Chrome</b>.</li>
+                <li>Para liberar na janela anônima: abra <b>chrome://extensions</b>, clique em <b>Detalhes</b> na extensão e ative <b>Permitir no modo anônimo</b>.</li>
+                <li>A janela anônima abre com <b>Ctrl+Shift+N</b> (no Mac, <b>Cmd+Shift+N</b>).</li>
+              </ol>
+            </div>
+          </details>
+          <details class="acc-item">
+            <summary>Microsoft Edge<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="acc-body">
+              <ol>
+                <li>Abra a extensão na <a href="https://chromewebstore.google.com/detail/cclelndahbckbenkjhflpdbgdldlbecc" target="_blank" rel="noopener">Chrome Web Store</a>. O Edge mostra um aviso no topo: clique em <b>Permitir extensões de outras lojas</b> e depois em <b>Obter</b>.</li>
+                <li>Para liberar na janela InPrivate: abra <b>edge://extensions</b>, clique em <b>Detalhes</b> na extensão e ative <b>Permitir no InPrivate</b>.</li>
+                <li>A janela InPrivate abre com <b>Ctrl+Shift+N</b> (no Mac, <b>Cmd+Shift+N</b>).</li>
+              </ol>
+            </div>
+          </details>
+          <details class="acc-item">
+            <summary>Firefox<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="acc-body">
+              <ol>
+                <li>Abra a extensão no <a href="https://addons.mozilla.org/firefox/addon/get-cookies-txt-locally/" target="_blank" rel="noopener">site de extensões do Firefox</a> e clique em <b>Adicionar ao Firefox</b>.</li>
+                <li>Para liberar na janela privativa: abra <b>about:addons</b>, clique na extensão e, em <b>Executar em janelas privativas</b>, escolha <b>Permitir</b>.</li>
+                <li>A janela privativa abre com <b>Ctrl+Shift+P</b> (no Mac, <b>Cmd+Shift+P</b>).</li>
+              </ol>
+            </div>
+          </details>
+          <details class="acc-item">
+            <summary>Opera e Opera GX<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="acc-body">
+              <ol>
+                <li>Abra a extensão na <a href="https://chromewebstore.google.com/detail/cclelndahbckbenkjhflpdbgdldlbecc" target="_blank" rel="noopener">Chrome Web Store</a> e clique em <b>Adicionar ao Opera</b>. Se o Opera pedir antes para instalar o complemento <b>Install Chrome Extensions</b>, aceite e volte à página da extensão.</li>
+                <li>Para liberar na janela privada: abra <b>opera://extensions</b> e marque <b>Permitir no modo privado</b> na extensão.</li>
+                <li>A janela privada abre com <b>Ctrl+Shift+N</b> (no Mac, <b>Cmd+Shift+N</b>).</li>
+              </ol>
+            </div>
+          </details>
+          <details class="acc-item">
+            <summary>Brave e Vivaldi<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="acc-body">
+              <ol>
+                <li>Abra a extensão na <a href="https://chromewebstore.google.com/detail/cclelndahbckbenkjhflpdbgdldlbecc" target="_blank" rel="noopener">Chrome Web Store</a> e clique em <b>Adicionar</b> ou <b>Usar no Chrome</b>. Os dois instalam direto da loja do Chrome.</li>
+                <li>Para liberar na janela privada: abra <b>brave://extensions</b> ou <b>vivaldi:extensions</b>, clique em <b>Detalhes</b> e ative a opção de permitir no modo privado.</li>
+                <li>A janela privada abre com <b>Ctrl+Shift+N</b> (no Mac, <b>Cmd+Shift+N</b>).</li>
+              </ol>
+            </div>
+          </details>
+          <details class="acc-item">
+            <summary>Safari e navegadores sem a extensão<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="acc-body">
+              <p>O Safari e alguns outros navegadores não têm essa extensão. Não tem problema: o arquivo de cookies funciona igual, não importa em qual navegador ele foi gerado. Você só precisa de um navegador com a extensão para gerar o arquivo, mesmo que não use esse navegador no dia a dia.</p>
+              <ol>
+                <li>Instale o <a href="https://www.mozilla.org/pt-BR/firefox/new/" target="_blank" rel="noopener">Firefox</a> ou o <a href="https://www.google.com/chrome/" target="_blank" rel="noopener">Chrome</a>. São gratuitos e você pode usar só para isso.</li>
+                <li>Siga os passos desse navegador acima e exporte o arquivo pela janela anônima.</li>
+                <li>Envie o arquivo aqui. Depois você pode continuar usando o Baixador YT no seu navegador de sempre.</li>
+              </ol>
+              <p class="acc-note">Quando o arquivo expirar e o YouTube pedir login de novo, repita a exportação nesse mesmo navegador.</p>
+            </div>
+          </details>
+      </div>
+
+      <p class="config-foot">O servidor guarda só os cookies do YouTube e do Google, no arquivo <b>servidor/cookies.txt</b> da pasta do Baixador YT. Esse arquivo é um login: não compartilhe com ninguém.</p>
 
       <div class="config-row">
         <div class="config-text">
@@ -220,6 +282,12 @@ curl -fsSL https://deno.land/install.sh | sh</code></pre>
         <p>Na pasta extraída, dê dois cliques em <b>iniciar.bat</b> (Windows) ou <b>iniciar.command</b> (Mac). Na primeira vez ele instala o yt-dlp, o que leva alguns segundos. Depois esta página abre e conecta sozinha.</p>
         <p>Se o Windows mostrar um aviso de segurança, confirme que quer executar (às vezes é preciso clicar antes em <b>Mais informações</b>). No Mac, se ele não abrir, clique com o botão direito no arquivo e escolha <b>Abrir</b>.</p>
         <p>Deixe a janela do servidor aberta enquanto estiver usando. No Chrome, Edge e Opera, aceite o pedido de <b>acesso à rede local</b> na primeira vez.</p>
+      </article>
+      <article class="card step">
+        <span class="num">5</span>
+        <h3>Envie o arquivo de cookies, se o YouTube pedir</h3>
+        <p>Se aparecer a mensagem de que o YouTube quer confirmar que você não é um robô, exporte o arquivo de cookies de uma <b>conta secundária</b> e envie em <a href="#configuracoes">Configurações</a>. Lá tem o passo a passo para cada navegador.</p>
+        <p>O arquivo expira de tempos em tempos. Quando o YouTube voltar a pedir login, exporte e envie um novo.</p>
       </article>
     </div>
     <p class="fine">Use para os seus próprios vídeos, conteúdo liberado pelo autor ou uso pessoal. Os termos do YouTube não permitem baixar e redistribuir conteúdo de terceiros.</p>

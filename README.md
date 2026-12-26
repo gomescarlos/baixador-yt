@@ -37,29 +37,29 @@ python servidor/servidor.py --sem-navegador       não abre o navegador
 
 ### Se aparecer "confirme que você não é um robô"
 
-O YouTube às vezes exige login. Quando isso acontece, a página tenta sozinha usar o login do
-navegador em que ela está aberta. Você também pode escolher em **Login do YouTube**. A escolha fica
-salva em `servidor/config.json`.
+O YouTube às vezes bloqueia downloads que parecem automáticos e pede login. O login é feito com um
+**arquivo de cookies**, que funciona com qualquer navegador. Ele é opcional: sem ele, a ferramenta
+tenta baixar sem login.
 
-Uma página na internet não consegue ler o login de outro site, nem do YouTube. Por isso quem lê o
-login é o servidor, direto dos arquivos do navegador no seu computador. Isso tem um limite:
+> **Use uma conta secundária.** O YouTube pode bloquear contas usadas para baixar vídeos. Crie uma
+> conta só para isso e baixe com moderação.
 
-- O **Firefox** funciona mesmo aberto.
-- **Chrome, Edge, Brave, Opera e Opera GX** travam esses arquivos enquanto estão abertos no Windows,
-  e o Chrome e o Edge ainda protegem o login contra leitura de outros programas.
-  Nesses navegadores, use a opção **Arquivo de cookies**.
+1. Instale a extensão **Get cookies.txt LOCALLY**:
+   [Chrome Web Store](https://chromewebstore.google.com/detail/cclelndahbckbenkjhflpdbgdldlbecc)
+   (Chrome, Edge, Opera, Opera GX, Brave, Vivaldi) ou
+   [Firefox](https://addons.mozilla.org/firefox/addon/get-cookies-txt-locally/).
+   Permita que ela funcione na janela anônima.
+2. Abra uma janela anônima, entre no YouTube com a conta secundária e acesse
+   `https://www.youtube.com/robots.txt` na mesma aba.
+3. Clique na extensão, em **Export**, e feche a janela anônima.
+4. Na página, em **Configurações**, envie o arquivo.
 
-#### Arquivo de cookies
-
-1. Instale a extensão [Get cookies.txt LOCALLY](https://github.com/kairi003/Get-cookies.txt-LOCALLY)
-   (no Opera GX, pela Chrome Web Store).
-2. Abra o YouTube logado, clique na extensão e em **Export**.
-3. Na página, escolha **Arquivo de cookies** e envie o arquivo.
+A janela anônima faz o arquivo durar mais, porque o YouTube troca os cookies das abas que continuam
+abertas. Quem usa Safari ou outro navegador sem a extensão pode gerar o arquivo uma vez no Firefox
+ou no Chrome: ele funciona igual.
 
 O servidor guarda só os cookies do YouTube e do Google em `servidor/cookies.txt`, que fica fora do
-Git. Esse arquivo é o seu login: não compartilhe. Se o YouTube voltar a pedir login, envie um novo.
-
-O login é da sua conta. Evite baixar muitos vídeos em sequência, para o YouTube não estranhar.
+Git. Esse arquivo é um login: não compartilhe. Quando o YouTube voltar a pedir login, envie um novo.
 
 ### Se a página não conectar
 
