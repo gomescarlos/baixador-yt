@@ -12,6 +12,7 @@
     form: $('#form'), url: $('#url'), colar: $('#colar'), baixar: $('#baixar'),
     preview: $('#preview'), prevImg: $('#prevImg'), prevTitulo: $('#prevTitulo'), prevMeta: $('#prevMeta'),
     msg: $('#msg'), qualVideo: $('#qualVideo'), qualAudio: $('#qualAudio'), avisoFfmpeg: $('#avisoFfmpeg'),
+    avisoJs: $('#avisoJs'), navegador: $('#navegador'), grupoLogin: $('#grupoLogin'),
     lista: $('#lista'), vazio: $('#vazio'), limpar: $('#limpar'), abrirPasta: $('#abrirPasta'), pasta: $('#pasta'),
     tpl: $('#tplItem'),
   };
@@ -32,7 +33,11 @@
       cache: 'no-store',
     });
     const dados = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(dados.erro || `Erro ${r.status}`);
+    if (!r.ok) {
+      const erro = new Error(dados.erro || `Erro ${r.status}`);
+      erro.codigo = dados.codigo;
+      throw erro;
+    }
     return dados;
   }
   const post = (caminho, corpo) => api(caminho, { method: 'POST', body: JSON.stringify(corpo || {}) });
@@ -47,11 +52,14 @@
         el.statusTexto.textContent = `Servidor local conectado · yt-dlp ${s.ytdlp}`;
         el.offline.hidden = true;
         el.abrirPasta.disabled = false;
+        el.navegador.disabled = false;
+        el.navegador.value = s.navegador || '';
         atualizarBotao();
         carregarTarefas();
         if (el.url.value.trim()) buscarInfo();
       }
       el.avisoFfmpeg.hidden = s.ffmpeg;
+      el.avisoJs.hidden = Boolean(s.js);
       el.pasta.hidden = false;
       el.pasta.textContent = `Os arquivos são salvos em ${s.pasta}`;
     } catch {
@@ -62,6 +70,7 @@
         el.offline.hidden = false;
         el.abrirPasta.disabled = true;
         el.limpar.disabled = true;
+        el.navegador.disabled = true;
         atualizarBotao();
       }
     }
@@ -123,6 +132,7 @@
       el.preview.classList.remove('is-loading');
       infoUrl = '';
       mostrarMsg(online ? `Não foi possível ler esse vídeo. ${e.message}` : '');
+      if (['login', 'cookies'].includes(e.codigo)) destacarLogin();
     }
     atualizarBotao();
   }
@@ -144,6 +154,25 @@
     } catch {
       el.url.focus();
       mostrarMsg('O navegador não liberou a área de transferência. Cole com Ctrl+V ou Cmd+V.');
+    }
+  });
+
+  // ---------------------------------------------------------------- Login do YouTube
+  function destacarLogin() {
+    el.grupoLogin.classList.remove('is-alert');
+    void el.grupoLogin.offsetWidth;
+    el.grupoLogin.classList.add('is-alert');
+  }
+
+  el.navegador.addEventListener('change', async () => {
+    el.grupoLogin.classList.remove('is-alert');
+    try {
+      await post('/api/config', { navegador: el.navegador.value });
+      infoUrl = '';
+      if (el.url.value.trim()) buscarInfo();
+      else mostrarMsg('');
+    } catch (e) {
+      mostrarMsg(`Não foi possível salvar a escolha. ${e.message}`);
     }
   });
 

@@ -11,10 +11,11 @@ O GitHub Pages só publica arquivos estáticos, por isso a página precisa desse
 
 1. Instale o **Python 3** ([python.org](https://www.python.org/downloads/)). No Windows, marque
    *Add Python to PATH*.
-2. Instale o **FFmpeg**, necessário para o MP3 e para juntar vídeo e áudio no MP4:
-   - Windows: `winget install ffmpeg`
-   - Mac: `brew install ffmpeg`
-   - Linux: `sudo apt install ffmpeg`
+2. Instale o **FFmpeg**, que converte os arquivos, e o **Deno**, que o yt-dlp usa para ler o YouTube.
+   Depois feche e abra o terminal de novo.
+   - Windows: `winget install ffmpeg` e `winget install DenoLand.Deno`
+   - Mac: `brew install ffmpeg deno`
+   - Linux: `sudo apt install ffmpeg` e `curl -fsSL https://deno.land/install.sh | sh`
 3. Baixe este repositório (**Code > Download ZIP**) e extraia em qualquer pasta.
 4. Dê dois cliques em `iniciar.bat` (Windows) ou `iniciar.command` (Mac).
    Na primeira vez ele instala o yt-dlp. Depois abre a página, que conecta sozinha.
@@ -30,6 +31,17 @@ python servidor/servidor.py --pasta "D:/Videos"   muda a pasta de destino
 python servidor/servidor.py --local               abre a página local em vez do site
 python servidor/servidor.py --sem-navegador       não abre o navegador
 ```
+
+### Se aparecer "confirme que você não é um robô"
+
+O YouTube às vezes exige login. Na página, em **Login do YouTube**, escolha o navegador em que você
+está logado no YouTube. O servidor lê o login direto desse navegador, e ele não sai do seu computador.
+A escolha fica salva em `servidor/config.json`.
+
+- O **Firefox** é o que funciona melhor.
+- No Windows, o Chrome e o Edge costumam bloquear a leitura do login. Se for usá-los, feche o
+  navegador por completo antes de baixar.
+- O login é da sua conta. Evite baixar muitos vídeos em sequência, para o YouTube não estranhar.
 
 ### Se a página não conectar
 

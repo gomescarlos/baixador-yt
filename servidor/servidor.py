@@ -18,6 +18,7 @@ import json
 import mimetypes
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -47,14 +48,76 @@ PASTA_PADRAO = os.path.join(os.path.expanduser("~"), "Downloads", "Baixador YT")
 
 QUALIDADES_VIDEO = {"melhor", "2160", "1440", "1080", "720", "480", "360"}
 QUALIDADES_AUDIO = {"128", "192", "256", "320"}
+NAVEGADORES = {"", "firefox", "chrome", "edge", "brave", "opera", "safari", "vivaldi", "chromium"}
+ARQUIVO_CONFIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.json")
 
 tarefas = {}
 trava = threading.Lock()
-config = {"pasta": PASTA_PADRAO}
+config = {"pasta": PASTA_PADRAO, "navegador": ""}
+
+
+def carregar_config():
+    try:
+        with open(ARQUIVO_CONFIG, encoding="utf-8") as f:
+            salvo = json.load(f)
+        if salvo.get("navegador") in NAVEGADORES:
+            config["navegador"] = salvo["navegador"]
+    except (OSError, ValueError):
+        pass
+
+
+def salvar_config():
+    try:
+        with open(ARQUIVO_CONFIG, "w", encoding="utf-8") as f:
+            json.dump({"navegador": config["navegador"]}, f)
+    except OSError:
+        pass
 
 
 def ffmpeg_disponivel():
     return shutil.which("ffmpeg") is not None
+
+
+def js_disponivel():
+    """O yt-dlp precisa de um interpretador de JavaScript para o YouTube. Deno é o recomendado."""
+    for nome in ("deno", "node"):
+        if shutil.which(nome):
+            return nome
+    return None
+
+
+ANSI = re.compile(r"\x1b\[[0-9;]*m")
+
+
+def traduzir_erro(e):
+    """Transforma o erro do yt-dlp numa mensagem em português e num código para a página."""
+    bruto = ANSI.sub("", str(e)).replace("ERROR: ", "").strip()
+    bruto = re.sub(r"^\[[\w:]+\] [\w-]+: ", "", bruto)
+    nav = config["navegador"]
+    baixo = bruto.lower()
+    if "confirm you" in baixo and "not a bot" in baixo:
+        if nav:
+            return ("login", f"O YouTube recusou o acesso mesmo com o login do {nav.title()}. "
+                    "Abra o YouTube nesse navegador, confira se está logado, assista alguns segundos "
+                    "de qualquer vídeo e tente de novo.")
+        return ("login", "O YouTube pediu login para confirmar que você não é um robô. "
+                "Em \"Login do YouTube\", escolha o navegador em que você está logado no YouTube e tente de novo.")
+    if any(t in baixo for t in ("cookie", "decrypt", "keyring", "dpapi")):
+        return ("cookies", f"Não consegui ler o login do {nav.title() or 'navegador'}. Feche o navegador "
+                "por completo e tente de novo. No Windows, o Chrome e o Edge costumam bloquear essa leitura; "
+                "o Firefox é o mais confiável.")
+    if "javascript runtime" in baixo or "n challenge" in baixo or "signature" in baixo:
+        return ("js", "Falta o Deno, que o yt-dlp usa para ler o YouTube. Instale (veja \"Como usar\") "
+                "e abra o servidor de novo.")
+    if "private video" in baixo or "video unavailable" in baixo:
+        return ("indisponivel", "Este vídeo é privado ou não está disponível.")
+    if "sign in to confirm your age" in baixo or "age-restricted" in baixo:
+        return ("login", "Este vídeo tem restrição de idade. Escolha em \"Login do YouTube\" "
+                "o navegador em que você está logado.")
+    if "unsupported url" in baixo:
+        return ("url", "Esse link não é de um vídeo do YouTube.")
+    bruto = bruto.split("; please report this issue")[0].split(". See  https://")[0].split(". See https://")[0]
+    return ("outro", bruto[:300])
 
 
 def formato_video(qualidade):
@@ -74,14 +137,18 @@ class _LoggerSilencioso:
 
 
 def opcoes_base():
-    return {
+    opcoes = {
         "noplaylist": True,
         "quiet": True,
         "no_warnings": True,
         "noprogress": True,
         "windowsfilenames": True,
         "logger": _LoggerSilencioso(),
+        "js_runtimes": {"deno": {}, "node": {}},
     }
+    if config["navegador"]:
+        opcoes["cookiesfrombrowser"] = (config["navegador"],)
+    return opcoes
 
 
 def obter_info(url):
@@ -94,11 +161,6 @@ def obter_info(url):
         "miniatura": info.get("thumbnail"),
         "url": info.get("webpage_url") or url,
     }
-
-
-def limpar_erro(e):
-    msg = str(e).replace("ERROR: ", "")
-    return msg.split("; please report this issue")[0].strip()
 
 
 def atualizar(tid, **campos):
@@ -151,7 +213,8 @@ def executar_tarefa(tid):
                   arquivo=caminho, nome_arquivo=os.path.basename(caminho) if caminho else None,
                   terminou=time.time())
     except Exception as e:  # noqa: BLE001
-        atualizar(tid, estado="erro", erro=limpar_erro(e)[:400], terminou=time.time())
+        codigo, msg = traduzir_erro(e)
+        atualizar(tid, estado="erro", erro=msg, codigo_erro=codigo, terminou=time.time())
 
 
 def abrir_no_gerenciador(caminho):
@@ -233,6 +296,8 @@ class Manipulador(BaseHTTPRequestHandler):
             return self.responder(200, {
                 "ok": True,
                 "ffmpeg": ffmpeg_disponivel(),
+                "js": js_disponivel(),
+                "navegador": config["navegador"],
                 "ytdlp": yt_dlp.version.__version__,
                 "pasta": config["pasta"],
             })
@@ -244,7 +309,8 @@ class Manipulador(BaseHTTPRequestHandler):
             try:
                 return self.responder(200, obter_info(url))
             except Exception as e:  # noqa: BLE001
-                return self.responder(422, {"erro": limpar_erro(e)[:300]})
+                codigo, msg = traduzir_erro(e)
+                return self.responder(422, {"erro": msg, "codigo": codigo})
 
         if rota.path == "/api/tarefas":
             with trava:
@@ -303,6 +369,14 @@ class Manipulador(BaseHTTPRequestHandler):
             except Exception as e:  # noqa: BLE001
                 return self.responder(500, {"erro": str(e)})
 
+        if rota == "/api/config":
+            nav = str(dados.get("navegador", ""))
+            if nav not in NAVEGADORES:
+                return self.responder(400, {"erro": "Navegador inválido."})
+            config["navegador"] = nav
+            salvar_config()
+            return self.responder(200, {"ok": True, "navegador": nav})
+
         if rota == "/api/limpar":
             with trava:
                 for tid in [k for k, t in tarefas.items() if t["estado"] in ("concluido", "erro")]:
@@ -340,6 +414,7 @@ def main():
                         help="Abrir a página local (127.0.0.1) em vez do site publicado")
     args = parser.parse_args()
     config["pasta"] = os.path.abspath(os.path.expanduser(args.pasta))
+    carregar_config()
 
     try:
         servidor = ThreadingHTTPServer(("127.0.0.1", PORTA), Manipulador)
@@ -351,6 +426,10 @@ def main():
     print(f"  Site:    {SITE_PUBLICADO}")
     print(f"  Local:   http://127.0.0.1:{PORTA}")
     print(f"  Arquivos salvos em: {config['pasta']}")
+    if config["navegador"]:
+        print(f"  Login do YouTube: {config['navegador'].title()}")
+    if not js_disponivel():
+        print("  Aviso: Deno não encontrado. O YouTube pode recusar os downloads. Veja \"Como usar\" na página.")
     if not ffmpeg_disponivel():
         print("  Aviso: FFmpeg não encontrado. MP3 não vai funcionar e o MP4 pode sair em qualidade menor.")
     print("Para encerrar, feche esta janela ou aperte Ctrl+C.")
