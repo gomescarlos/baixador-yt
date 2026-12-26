@@ -116,8 +116,20 @@
         <button class="pill small" type="button" id="limpar" disabled>Limpar concluídos</button>
       </div>
     </div>
-    <div class="card list" id="lista">
-      <p class="empty" id="vazio">Nenhum download nesta sessão.</p>
+    <div class="card downloads">
+      <div class="list" id="lista">
+        <p class="empty" id="vazio">Nenhum download nesta sessão.</p>
+      </div>
+      <div class="pasta-row">
+        <div class="config-text">
+          <p class="config-label">Pasta dos downloads</p>
+          <p class="config-desc" id="pasta">Disponível quando o servidor estiver conectado.</p>
+        </div>
+        <button class="pill" type="button" id="abrirPasta" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+          Abrir pasta
+        </button>
+      </div>
     </div>
   </section>
 
@@ -128,16 +140,18 @@
       <div class="config-row" id="grupoLogin">
         <div class="config-text">
           <p class="config-label">Arquivo de cookies do YouTube</p>
-          <p class="config-desc">O YouTube às vezes bloqueia downloads que parecem automáticos e pede login para confirmar que não é um robô. O arquivo de cookies é a forma de fazer esse login: ele contém a sessão de uma conta do YouTube, e o servidor usa essa sessão para falar com o YouTube. O arquivo fica só no seu computador e funciona com qualquer navegador. É opcional: sem ele, a ferramenta tenta baixar sem login.</p>
-          <p class="arquivo-status" id="arquivoStatus">Nenhum arquivo enviado.</p>
+          <p class="config-desc">Às vezes o YouTube pede login para liberar o download. Envie aqui o arquivo de cookies de uma conta secundária. Ele fica só no seu computador e é opcional.</p>
         </div>
         <div class="config-actions">
-          <label class="pill" for="arquivoCookies" tabindex="0" id="botaoArquivo">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
-            <span id="botaoArquivoTexto">Enviar arquivo</span>
-          </label>
+          <div class="config-buttons">
+            <label class="pill" for="arquivoCookies" tabindex="0" id="botaoArquivo">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              <span id="botaoArquivoTexto">Enviar arquivo</span>
+            </label>
+            <button class="pill ghost" type="button" id="removerCookies" hidden>Remover</button>
+          </div>
           <input type="file" id="arquivoCookies" accept=".txt,text/plain" hidden>
-          <button class="pill ghost" type="button" id="removerCookies" hidden>Remover</button>
+          <p class="arquivo-status" id="arquivoStatus">Nenhum arquivo enviado.</p>
         </div>
       </div>
 
@@ -149,8 +163,9 @@
         </div>
       </div>
 
-      <div class="acc">
-        <p class="acc-title">Como exportar o arquivo de cookies</p>
+      <details class="acc">
+        <summary class="acc-title">Como exportar o arquivo de cookies<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="acc-list">
           <details class="acc-item" open>
             <summary>Passo a passo geral<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
             <div class="acc-body">
@@ -227,20 +242,10 @@
               <p class="acc-note">Quando o arquivo expirar e o YouTube pedir login de novo, repita a exportação nesse mesmo navegador.</p>
             </div>
           </details>
-      </div>
+        </div>
+      </details>
 
       <p class="config-foot">O servidor guarda só os cookies do YouTube e do Google, no arquivo <b>servidor/cookies.txt</b> da pasta do Baixador YT. Esse arquivo é um login: não compartilhe com ninguém.</p>
-
-      <div class="config-row">
-        <div class="config-text">
-          <p class="config-label">Pasta dos downloads</p>
-          <p class="config-desc" id="pasta">Disponível quando o servidor estiver conectado.</p>
-        </div>
-        <button class="pill" type="button" id="abrirPasta" disabled>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
-          Abrir pasta
-        </button>
-      </div>
 
     </div>
   </section>

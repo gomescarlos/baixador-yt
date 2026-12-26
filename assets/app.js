@@ -223,8 +223,8 @@
   function mostrarCookies(c) {
     const enviado = Boolean(c && c.enviado);
     el.arquivoStatus.textContent = enviado
-      ? `Arquivo enviado em ${dataHora(c.data)} · ${c.quantidade} cookies do YouTube e do Google.`
-      : 'Nenhum arquivo enviado. A ferramenta vai tentar baixar sem login.';
+      ? `Arquivo enviado em ${dataHora(c.data)}.`
+      : 'Nenhum arquivo enviado.';
     el.arquivoStatus.className = 'arquivo-status' + (enviado ? ' ok' : '');
     el.botaoArquivoTexto.textContent = enviado ? 'Trocar arquivo' : 'Enviar arquivo';
     el.removerCookies.hidden = !enviado;
