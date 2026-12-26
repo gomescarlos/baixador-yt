@@ -354,6 +354,7 @@
       let no = itens.get(t.id);
       if (!no) {
         no = el.tpl.content.firstElementChild.cloneNode(true);
+        no.dataset.formato = t.formato;
         no.querySelector('.item-icon').textContent = t.formato.toUpperCase();
         no.querySelector('.item-open').addEventListener('click', () => post('/api/abrir', { id: t.id }).catch(() => {}));
         itens.set(t.id, no);
@@ -385,6 +386,30 @@
 
   el.limpar.addEventListener('click', () => post('/api/limpar').then(carregarTarefas).catch(() => {}));
   el.abrirPasta.addEventListener('click', () => post('/api/abrir', {}).catch(() => {}));
+
+  // ---------------------------------------------------------------- Copiar comandos
+  document.querySelectorAll('.copiar').forEach((botao) => {
+    const texto = botao.querySelector('span');
+    const codigo = botao.parentElement.querySelector('code');
+    let timer = null;
+    botao.addEventListener('click', async () => {
+      let copiou = true;
+      try {
+        await navigator.clipboard.writeText(codigo.textContent);
+      } catch {
+        // Sem permissão para copiar: deixa o código selecionado para a pessoa copiar à mão.
+        copiou = false;
+        getSelection().selectAllChildren(codigo);
+      }
+      botao.classList.toggle('is-ok', copiou);
+      texto.textContent = copiou ? 'Copiado' : 'Selecionado';
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        botao.classList.remove('is-ok');
+        texto.textContent = 'Copiar';
+      }, 2000);
+    });
+  });
 
   // ---------------------------------------------------------------- Início
   renderizarQualidades();

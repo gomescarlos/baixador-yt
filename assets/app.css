@@ -19,6 +19,7 @@
   --accent:#fdc500;
   --ok:#86e3ac;
   --err:#ff8a80;
+  --mp3:#8ab4ff;
   --shadow:0 18px 40px -18px rgba(0,0,0,.75);
   --ease:cubic-bezier(.22,.61,.36,1);
   --container:960px;
@@ -188,12 +189,12 @@ h1{font-size:40px;font-weight:700;line-height:46px;letter-spacing:-.04em}
 .config-foot{font-size:12px;color:var(--muted);margin-top:16px}
 .config-foot b{color:var(--txt);font-weight:400}
 
-.alerta{display:flex;gap:14px;align-items:flex-start;margin-top:28px;padding:16px 20px;border-radius:12px;
+.alerta{display:flex;gap:14px;align-items:flex-start;margin-bottom:8px;padding:16px 20px;border-radius:12px;
   background:rgba(253,197,0,.08);box-shadow:inset 0 0 0 1px rgba(253,197,0,.35);color:var(--title);font-size:13px;line-height:20px}
 .alerta svg{color:var(--accent);margin-top:2px;width:20px;height:20px}
 .alerta-title{font-weight:700;color:var(--accent);font-size:14px;margin-bottom:2px}
 
-.acc{margin-top:12px;background:var(--row);border-radius:12px}
+.acc{margin-top:28px;background:var(--row);border-radius:12px}
 .acc>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;cursor:pointer;list-style:none;font-weight:700;font-size:15px;border-radius:12px;transition:background-color .2s var(--ease)}
 .acc>summary::-webkit-details-marker{display:none}
 .acc>summary:hover{background:rgba(255,255,255,.03)}
@@ -232,6 +233,7 @@ h1{font-size:40px;font-weight:700;line-height:46px;letter-spacing:-.04em}
 .item+.item{margin-top:8px}
 .item-icon{width:36px;height:36px;border-radius:10px;background:var(--inset);flex:none;display:grid;place-items:center;font-family:'Roboto Condensed',Roboto,sans-serif;font-weight:700;font-size:11px;color:var(--muted)}
 .item-body{flex:1;min-width:0}
+.pill.item-open{flex:none;width:32px;height:32px;padding:0}
 .item-title{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item-meta{font-size:12px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
 .bar{height:4px;border-radius:4px;background:var(--inset);margin-top:10px;overflow:hidden}
@@ -239,6 +241,8 @@ h1{font-size:40px;font-weight:700;line-height:46px;letter-spacing:-.04em}
 .item[data-estado="processando"] .bar span{width:100%!important;animation:blink 1s infinite}
 .item[data-estado="concluido"] .bar span{background:var(--ok)}
 .item[data-estado="concluido"] .item-icon{color:var(--ok)}
+.item[data-estado="concluido"][data-formato="mp3"] .bar span{background:var(--mp3)}
+.item[data-estado="concluido"][data-formato="mp3"] .item-icon{color:var(--mp3)}
 .item[data-estado="erro"] .bar{display:none}
 .item[data-estado="erro"] .item-meta{color:var(--err)}
 .item[data-estado="erro"] .item-icon{color:var(--err)}
@@ -252,7 +256,12 @@ h1{font-size:40px;font-weight:700;line-height:46px;letter-spacing:-.04em}
 .step h3{font-size:16px;line-height:22px;margin:3px 0 8px}
 .step p{color:var(--muted);line-height:21px}
 .step p+p{margin-top:8px}
-.step pre{margin:10px 0 0;background:var(--inset);border-radius:10px;padding:12px;overflow-x:auto;font-size:12px;line-height:19px;color:var(--txt)}
+.sistemas{margin-top:14px}
+.codigo{display:flex;align-items:flex-start;gap:8px;padding:2px 12px 12px}
+.codigo pre{flex:1;min-width:0;margin:0;background:var(--card);border-radius:8px;padding:12px;overflow-x:auto;font-size:12px;line-height:19px;color:var(--txt)}
+.copiar{flex:none}
+.copiar .ico-ok,.copiar.is-ok .ico-copiar{display:none}
+.copiar.is-ok .ico-ok{display:block;color:var(--ok)}
 .fine{text-align:center;font-size:12px;color:var(--muted);margin:24px 0 0}
 .section-lead{text-align:center;color:var(--muted);line-height:21px;margin:-4px 0 20px}
 
@@ -286,12 +295,10 @@ h1{font-size:40px;font-weight:700;line-height:46px;letter-spacing:-.04em}
   .alerta{padding:16px}
   .pasta-row{flex-direction:column;align-items:stretch;gap:12px}
   .acc>summary{padding:16px}
+  .codigo{flex-direction:column;align-items:stretch}
   .section-head{display:flex;flex-direction:column;align-items:center}
   .section-actions{position:static;transform:none;margin-bottom:16px}
   .section-title{margin-bottom:12px}
-  .item{flex-wrap:wrap}
-  .item-body{flex:1 1 calc(100% - 52px)}
-  .item-open{margin-left:52px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
